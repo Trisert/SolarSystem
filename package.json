@@ -1,0 +1,40 @@
+{
+  "name": "solar-system-3d",
+  "version": "1.0.0",
+  "description": "3D Solar System Visualization with Backend API - Interactive web application featuring accurate planetary data",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "nodemon server.js",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "preview": "cd frontend && npm run preview",
+    "install:frontend": "cd frontend && npm install",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "solar-system",
+    "nasa",
+    "astronomy",
+    "api",
+    "planets",
+    "orbital-mechanics",
+    "threejs",
+    "3d",
+    "visualization",
+    "webgl"
+  ],
+  "author": "Solar System Development Team",
+  "license": "MIT",
+  "dependencies": {
+    "@playwright/test": "^1.56.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.1.11"
+  }
+}

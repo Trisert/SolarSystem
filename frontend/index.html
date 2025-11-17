@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Solar System</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Arial', sans-serif;
+        overflow: hidden;
+        background: #000;
+      }
+
+      #canvas-container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+      }
+
+      #ui-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1000;
+      }
+
+      .ui-panel {
+        position: absolute;
+        background: rgba(0, 0, 0, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 15px;
+        color: white;
+        pointer-events: auto;
+      }
+
+      #controls-panel {
+        top: 20px;
+        left: 20px;
+        min-width: 200px;
+      }
+
+      #info-panel {
+        top: 20px;
+        right: 20px;
+        min-width: 250px;
+        max-width: 300px;
+      }
+
+      #loading-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+        transition: opacity 0.5s ease-out;
+      }
+
+      .loader {
+        width: 50px;
+        height: 50px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 3px solid #fff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 20px;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .control-group {
+        margin-bottom: 15px;
+      }
+
+      .control-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 12px;
+        color: #ccc;
+      }
+
+      .control-group input[type="range"] {
+        width: 100%;
+        height: 4px;
+        background: #333;
+        outline: none;
+        border-radius: 2px;
+      }
+
+      .control-group input[type="checkbox"] {
+        margin-right: 8px;
+      }
+
+      .planet-info h3 {
+        margin-bottom: 10px;
+        color: #4a9eff;
+      }
+
+      .planet-info p {
+        margin-bottom: 5px;
+        font-size: 14px;
+      }
+
+      button {
+        background: #4a9eff;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-right: 10px;
+        margin-bottom: 5px;
+        font-size: 12px;
+      }
+
+      button:hover {
+        background: #357abd;
+      }
+
+      /* Enhanced Search Component Styles with Glassmorphism */
+      .search-container {
+        position: relative;
+        width: 100%;
+      }
+
+      #planet-search {
+        width: 100%;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        color: white;
+        font-size: 14px;
+        font-weight: 500;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      #planet-search::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+        font-weight: 400;
+      }
+
+      #planet-search:focus {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(74, 158, 255, 0.6);
+        box-shadow:
+          0 0 0 3px rgba(74, 158, 255, 0.15),
+          0 8px 32px rgba(0, 0, 0, 0.2);
+        transform: translateY(-1px);
+      }
+
+      .search-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 16px;
+        margin-top: 4px;
+        max-height: 420px;
+        overflow: visible;
+        z-index: 1000;
+        box-shadow:
+          0 8px 64px rgba(0, 0, 0, 0.3),
+          0 16px 80px rgba(74, 158, 255, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        visibility: hidden;
+        width: auto;
+        min-width: 300px;
+      }
+
+      /* Desktop & Tablet Dashboard Layout */
+      @media (min-width: 768px) {
+        .search-dropdown {
+          max-height: 520px;
+          width: fit-content;
+          min-width: 400px;
+          overflow: visible;
+        }
+      }
+
+      .search-dropdown.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        visibility: visible;
+      }
+
+      /* Quick Filter Pills */
+      .search-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .filter-pill {
+        padding: 6px 12px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .filter-pill:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+        transform: translateY(-1px);
+      }
+
+      .filter-pill.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: rgba(102, 126, 234, 0.5);
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+
+      .search-suggestions {
+        max-height: 320px;
+        overflow-y: auto;
+        overflow-x: visible;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        padding: 8px;
+        width: fit-content;
+        min-width: 100%;
+      }
+
+      /* Search suggestions for desktop/tablet */
+      @media (min-width: 768px) {
+        .search-suggestions {
+          max-height: 320px;
+          overflow-y: auto;
+          overflow-x: visible;
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          gap: 8px;
+          padding: 12px;
+          width: fit-content;
+        }
+
+        .search-suggestion {
+          display: grid;
+          grid-template-columns: auto 1fr auto;
+          align-items: center;
+          gap: 12px;
+          padding: 12px;
+          margin-bottom: 0;
+        }
+
+        .search-suggestion .planet-content {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          align-items: center;
+          gap: 12px;
+        }
+      }
+
+      .search-suggestions::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .search-suggestions::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .search-suggestions::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+      }
+
+      .search-suggestion {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        background: transparent;
+      }
+
+      .search-suggestion:last-child {
+        border-bottom: none;
+      }
+
+      .search-suggestion:hover {
+        background: rgba(74, 158, 255, 0.1);
+        backdrop-filter: blur(10px);
+      }
+
+      .search-suggestion.highlighted {
+        background: rgba(74, 158, 255, 0.15);
+        border-left: 3px solid #4a9eff;
+        padding-left: 13px;
+      }
+
+      .search-suggestion .planet-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+      }
+
+      .search-suggestion .planet-icon {
+        font-size: 20px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .search-suggestion .planet-info {
+        flex: 1;
+      }
+
+      .search-suggestion .planet-name {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 2px;
+        display: block;
+      }
+
+      .search-suggestion .planet-hint {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.6);
+        display: block;
+      }
+
+      .search-suggestion .planet-meta {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      .planet-tag {
+        font-size: 10px;
+        padding: 2px 6px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.7);
+        text-transform: uppercase;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+      }
+
+      .search-suggestion mark {
+        background: linear-gradient(135deg, rgba(74, 158, 255, 0.4), rgba(102, 126, 234, 0.4));
+        color: #ffffff;
+        padding: 1px 3px;
+        border-radius: 3px;
+        font-weight: 600;
+      }
+
+      .suggestion-main {
+        flex: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .suggestion-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 12px;
+      }
+
+      .follow-from-search, .focus-from-search {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 600;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        text-align: center;
+        backdrop-filter: blur(10px);
+      }
+
+      .follow-from-search {
+        background: linear-gradient(135deg, rgba(40, 167, 69, 0.85), rgba(32, 201, 151, 0.85));
+        color: white;
+        box-shadow: 0 2px 8px rgba(40, 167, 69, 0.2);
+      }
+
+      .follow-from-search:hover {
+        background: linear-gradient(135deg, rgba(40, 167, 69, 1), rgba(32, 201, 151, 1));
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+      }
+
+      .focus-from-search {
+        background: rgba(74, 158, 255, 0.25);
+        color: white;
+        border: 1px solid rgba(74, 158, 255, 0.4);
+        box-shadow: 0 2px 8px rgba(74, 158, 255, 0.15);
+      }
+
+      .focus-from-search:hover {
+        background: rgba(74, 158, 255, 0.35);
+        border-color: rgba(74, 158, 255, 0.6);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(74, 158, 255, 0.25);
+      }
+
+      .search-no-results {
+        padding: 24px 16px;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 14px;
+        text-align: center;
+        font-style: italic;
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      /* All Planets Section */
+      .search-all-planets {
+        padding: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .search-all-planets-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 12px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .all-planets-container {
+        max-height: 320px;
+        overflow-y: auto;
+        overflow-x: visible;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        padding: 16px;
+        width: fit-content;
+        min-width: 100%;
+      }
+
+      /* Dashboard Grid Layout for Desktop & Tablet */
+      @media (min-width: 768px) {
+        .all-planets-container {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          grid-auto-flow: row;
+          gap: 16px;
+          max-height: 400px;
+          overflow-y: auto;
+          overflow-x: visible;
+          scroll-behavior: smooth;
+          scrollbar-width: thin;
+          scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+          width: fit-content;
+        }
+
+        .all-planets-container::-webkit-scrollbar {
+          height: 8px;
+          width: 8px;
+        }
+
+        .all-planets-container::-webkit-scrollbar-track {
+          background: rgba(255, 255, 255, 0.05);
+          border-radius: 4px;
+        }
+
+        .all-planets-container::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.3);
+          border-radius: 4px;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .all-planets-container::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.4);
+        }
+      }
+
+      /* Mobile scrollbar styles */
+      .all-planets-container::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+
+      .all-planets-container::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .all-planets-container::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+      }
+
+      .all-planet-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 12px;
+        margin-bottom: 0;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        min-height: 200px;
+        width: 180px;
+        flex-shrink: 0;
+        box-shadow:
+          0 4px 20px rgba(0, 0, 0, 0.15),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+
+      .all-planet-item:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(74, 158, 255, 0.4);
+        transform: translateY(-4px) scale(1.02);
+        box-shadow:
+          0 12px 40px rgba(74, 158, 255, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+
+      .all-planet-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+        text-align: center;
+        width: 100%;
+      }
+
+      .all-planet-icon {
+        font-size: 32px;
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        flex-shrink: 0;
+        box-shadow:
+          0 4px 16px rgba(0, 0, 0, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        position: relative;
+      }
+
+      /* Color-coded icons for different planet types */
+      .all-planet-item[data-planet-id="sun"] .all-planet-icon {
+        background: linear-gradient(135deg, #ffd700, #ff8c00);
+        box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+      }
+
+      .all-planet-item[data-planet-id="mercury"] .all-planet-icon {
+        background: linear-gradient(135deg, #a67b5b, #8b7355);
+        box-shadow: 0 4px 16px rgba(166, 123, 91, 0.3);
+      }
+
+      .all-planet-item[data-planet-id="venus"] .all-planet-icon {
+        background: linear-gradient(135deg, #ffd4a3, #cd853f);
+        box-shadow: 0 4px 16px rgba(205, 133, 63, 0.3);
+      }
+
+      .all-planet-item[data-planet-id="earth"] .all-planet-icon {
+        background: linear-gradient(135deg, #4169e1, #228b22);
+        box-shadow: 0 4px 16px rgba(65, 105, 225, 0.3);
+      }
+
+      .all-planet-item[data-planet-id="mars"] .all-planet-icon {
+        background: linear-gradient(135deg, #cd5c5c, #8b0000);
+        box-shadow: 0 4px 16px rgba(205, 92, 92, 0.3);
+      }
+
+      .all-planet-item[data-planet-id="jupiter"] .all-planet-icon {
+        background: linear-gradient(135deg, #daa520, #d2691e);
+        box-shadow: 0 4px 16px rgba(218, 165, 32, 0.3);
+      }
+
+      .all-planet-item[data-planet-id="saturn"] .all-planet-icon {
+        background: linear-gradient(135deg, #f4a460, #d2691e);
+        box-shadow: 0 4px 16px rgba(244, 164, 96, 0.3);
+      }
+
+      .all-planet-item[data-planet-id="uranus"] .all-planet-icon {
+        background: linear-gradient(135deg, #4fd1c5, #4169e1);
+        box-shadow: 0 4px 16px rgba(79, 209, 197, 0.3);
+      }
+
+      .all-planet-item[data-planet-id="neptune"] .all-planet-icon {
+        background: linear-gradient(135deg, #4169e1, #191970);
+        box-shadow: 0 4px 16px rgba(65, 105, 225, 0.3);
+      }
+
+      /* Enhanced hover effects for dashboard widgets */
+      @media (min-width: 768px) {
+        .all-planet-item {
+          animation: widgetEntrance 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+          opacity: 0;
+          transform: translateY(20px) scale(0.95);
+        }
+
+        .all-planet-item:nth-child(1) { animation-delay: 0.05s; }
+        .all-planet-item:nth-child(2) { animation-delay: 0.1s; }
+        .all-planet-item:nth-child(3) { animation-delay: 0.15s; }
+        .all-planet-item:nth-child(4) { animation-delay: 0.2s; }
+        .all-planet-item:nth-child(5) { animation-delay: 0.25s; }
+        .all-planet-item:nth-child(6) { animation-delay: 0.3s; }
+        .all-planet-item:nth-child(7) { animation-delay: 0.35s; }
+        .all-planet-item:nth-child(8) { animation-delay: 0.4s; }
+        .all-planet-item:nth-child(9) { animation-delay: 0.45s; }
+
+        @keyframes widgetEntrance {
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+
+        .all-planet-item:hover {
+          z-index: 10;
+        }
+
+        .all-planet-icon {
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .all-planet-item:hover .all-planet-icon {
+          transform: scale(1.1) rotate(5deg);
+        }
+      }
+
+      .all-planet-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+      }
+
+      .all-planet-name {
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 2px;
+        display: block;
+        color: white;
+        text-align: center;
+        line-height: 1.2;
+      }
+
+      .all-planet-type {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.8);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+        display: block;
+        text-align: center;
+        font-weight: 600;
+        padding: 2px 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+      }
+
+      .all-planet-description {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.6);
+        line-height: 1.3;
+        margin-bottom: 6px;
+        display: block;
+        text-align: center;
+        max-width: 140px;
+      }
+
+      .all-planet-distance {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 2px 6px;
+        border-radius: 6px;
+        margin-top: auto;
+      }
+
+      .all-planet-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 12px;
+        flex-shrink: 0;
+        width: 100%;
+      }
+
+      /* Search hints */
+      .search-hints {
+        padding: 8px 16px;
+        background: rgba(255, 255, 255, 0.02);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.5);
+        text-align: center;
+      }
+
+      /* Enhanced Mobile-friendly search - Preserve Vertical Layout */
+      @media (max-width: 768px) {
+        #planet-search {
+          padding: 14px 16px;
+          font-size: 16px; /* Prevents zoom on iOS */
+          border-radius: 16px;
+        }
+
+        .search-suggestion {
+          padding: 14px 16px;
+          font-size: 16px;
+        }
+
+        .search-dropdown {
+          border-radius: 20px;
+          max-height: 450px;
+          width: auto;
+          min-width: 280px;
+          overflow-y: auto;
+          overflow-x: visible;
+        }
+
+        .filter-pill {
+          padding: 8px 14px;
+          font-size: 13px;
+        }
+
+        /* Mobile: Keep original vertical list layout */
+        .all-planet-item {
+          padding: 14px;
+          margin-bottom: 6px;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          min-height: auto;
+          width: 100%;
+        }
+
+        .all-planet-content {
+          width: 100%;
+          flex-direction: row;
+          text-align: left;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .all-planet-icon {
+          font-size: 20px;
+          width: 36px;
+          height: 36px;
+          flex-shrink: 0;
+        }
+
+        .all-planet-info {
+          align-items: flex-start;
+          text-align: left;
+          width: auto;
+        }
+
+        .all-planet-name {
+          font-size: 16px;
+          text-align: left;
+        }
+
+        .all-planet-type {
+          font-size: 11px;
+          text-align: left;
+        }
+
+        .all-planet-description {
+          font-size: 12px;
+          text-align: left;
+          max-width: none;
+        }
+
+        .all-planet-actions {
+          width: auto;
+          margin-left: 12px;
+          flex-direction: row;
+          justify-content: flex-end;
+          gap: 6px;
+        }
+
+        .follow-from-search, .focus-from-search {
+          width: auto;
+          min-width: 60px;
+          padding: 6px 10px;
+          font-size: 11px;
+        }
+
+        .all-planets-container {
+          display: block;
+          max-height: 280px;
+          overflow-y: auto;
+          overflow-x: visible;
+          padding: 8px;
+          gap: 0;
+          width: fit-content;
+          min-width: 100%;
+        }
+
+        .suggestion-actions {
+          flex-direction: column;
+          gap: 6px;
+        }
+      }
+
+      /* Tablet Dashboard Styles */
+      @media (min-width: 769px) and (max-width: 1200px) {
+        .search-dropdown {
+          max-height: 480px;
+          width: fit-content;
+          min-width: 350px;
+          overflow: visible;
+        }
+
+        .all-planets-container {
+          grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+          grid-auto-columns: minmax(160px, 1fr);
+          gap: 14px;
+          max-height: 420px;
+          padding: 14px;
+        }
+
+        .all-planet-item {
+          padding: 14px 10px;
+          min-height: 180px;
+          width: 160px;
+        }
+
+        .all-planet-icon {
+          font-size: 28px;
+          width: 48px;
+          height: 48px;
+        }
+
+        .all-planet-name {
+          font-size: 14px;
+        }
+
+        .all-planet-type {
+          font-size: 9px;
+        }
+
+        .all-planet-description {
+          font-size: 10px;
+        }
+
+        .all-planet-distance {
+          font-size: 9px;
+        }
+      }
+
+      /* Desktop Dashboard Styles */
+      @media (min-width: 1201px) {
+        .search-dropdown {
+          max-height: 520px;
+          width: fit-content;
+          min-width: 400px;
+          left: 50%;
+          transform: translateX(-50%) translateY(-8px) scale(0.98);
+          overflow: visible;
+        }
+
+        .search-dropdown.show {
+          transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        .all-planets-container {
+          grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+          grid-auto-columns: minmax(180px, 1fr);
+          gap: 16px;
+          max-height: 400px;
+          padding: 20px;
+          justify-content: center;
+        }
+
+        .all-planet-item {
+          padding: 16px 12px;
+          min-height: 200px;
+          width: 180px;
+        }
+
+        .all-planet-icon {
+          font-size: 32px;
+          width: 56px;
+          height: 56px;
+        }
+
+        .all-planet-name {
+          font-size: 16px;
+        }
+
+        .all-planet-type {
+          font-size: 10px;
+        }
+
+        .all-planet-description {
+          font-size: 11px;
+        }
+
+        .all-planet-distance {
+          font-size: 10px;
+        }
+      }
+
+      /* Keyboard shortcut hint */
+      .keyboard-hint {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-left: 6px;
+        font-family: monospace;
+      }
+
+      /* Enhanced keyboard shortcut styling */
+      kbd {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-size: 10px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.8);
+        font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        display: inline-block;
+        margin: 0 2px;
+      }
+
+      /* Follow Mode Styles */
+      #follow-status {
+        margin-bottom: 15px;
+        display: none;
+      }
+
+      .follow-indicator {
+        background: rgba(74, 158, 255, 0.2);
+        border: 1px solid rgba(74, 158, 255, 0.4);
+        border-radius: 4px;
+        padding: 8px 12px;
+        font-size: 13px;
+        text-align: center;
+        animation: followPulse 2s infinite;
+      }
+
+      .follow-indicator.active {
+        background: rgba(40, 167, 69, 0.3);
+        border-color: rgba(40, 167, 69, 0.5);
+      }
+
+      @keyframes followPulse {
+        0% { opacity: 0.8; }
+        50% { opacity: 1; }
+        100% { opacity: 0.8; }
+      }
+
+      .follow-indicator strong {
+        color: #4a9eff;
+      }
+
+      .follow-indicator.active strong {
+        color: #28a745;
+      }
+
+      #follow-button {
+        width: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        margin-bottom: 10px;
+      }
+
+      #follow-button:hover {
+        background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+      }
+
+      #follow-button.following {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      }
+
+      #follow-button.following:hover {
+        background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="canvas-container">
+      <canvas id="solar-canvas"></canvas>
+    </div>
+
+    <div id="ui-overlay">
+      <div id="controls-panel" class="ui-panel">
+        <h3>Controls</h3>
+
+        <!-- Follow Status -->
+        <div id="follow-status">
+          <div class="follow-indicator">
+            <span>No active follow</span>
+          </div>
+        </div>
+
+        <!-- Follow Button -->
+        <div class="control-group">
+          <button id="follow-button">Follow Selected Planet <span class="keyboard-hint">F</span></button>
+        </div>
+
+        <!-- Search Component -->
+        <div class="control-group">
+          <div class="search-container" id="search-container">
+            <input
+              type="text"
+              id="planet-search"
+              placeholder="Search planets... (Press /)"
+              autocomplete="off"
+            >
+            <div id="search-dropdown" class="search-dropdown">
+              <!-- Quick Filter Pills -->
+              <div class="search-filters" id="search-filters" style="display: none;">
+                <div class="filter-pill" data-filter="habitable">🌍 Habitable</div>
+                <div class="filter-pill" data-filter="largest">🔵 Largest</div>
+                <div class="filter-pill" data-filter="closest">☀️ Closest to Sun</div>
+                <div class="filter-pill" data-filter="rings">💫 Has Rings</div>
+                <div class="filter-pill" data-filter="dwarfs">🟤 Dwarf Planets</div>
+              </div>
+
+              <!-- All Planets Section -->
+              <div class="search-all-planets" id="search-all-planets" style="display: none;">
+                <div class="search-all-planets-title">All Celestial Bodies</div>
+                <div class="all-planets-container" id="all-planets-container"></div>
+              </div>
+
+              <!-- Search Results -->
+              <div class="search-suggestions" id="search-suggestions"></div>
+
+              <!-- Search Hints -->
+              <div class="search-hints" id="search-hints" style="display: none;">
+                Press <kbd>↑</kbd> <kbd>↓</kbd> to navigate • <kbd>Enter</kbd> to select • <kbd>Esc</kbd> to close
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="speed-slider">Animation Speed</label>
+          <input type="range" id="speed-slider" min="0" max="5" step="0.1" value="1">
+          <span id="speed-value">1.0x</span>
+        </div>
+        <div class="control-group">
+          <label>
+            <input type="checkbox" id="show-orbits" checked>
+            Show Orbits
+          </label>
+        </div>
+        <div class="control-group">
+          <label>
+            <input type="checkbox" id="show-labels" checked>
+            Show Labels
+          </label>
+        </div>
+        <div class="control-group">
+          <label>
+            <input type="checkbox" id="realistic-scale">
+            Realistic Scale
+          </label>
+        </div>
+        <div class="control-group">
+          <button id="reset-view">Reset View</button>
+          <button id="toggle-animation">Pause</button>
+        </div>
+
+        <!-- Follow Mode Instructions -->
+        <div class="control-group">
+          <div style="font-size: 11px; color: rgba(255, 255, 255, 0.6); line-height: 1.4;">
+            <strong>Follow Mode:</strong><br>
+            • Hover over planet and press <strong>F</strong><br>
+            • Click "Follow" button or <strong>Shift+Click</strong> planet<br>
+            • Search planets with "Follow" button<br>
+            • Press <strong>F</strong> again to stop following<br>
+            • Move camera manually to interrupt follow
+          </div>
+        </div>
+      </div>
+
+      <div id="info-panel" class="ui-panel" style="display: none;">
+        <div class="planet-info">
+          <h3 id="planet-name">Planet</h3>
+          <p><strong>Radius:</strong> <span id="planet-radius"></span></p>
+          <p><strong>Distance from Sun:</strong> <span id="planet-distance"></span></p>
+          <p><strong>Orbital Period:</strong> <span id="planet-period"></span></p>
+          <p><strong>Rotation Period:</strong> <span id="planet-rotation"></span></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="loading-screen">
+      <div class="loader"></div>
+      <h2>Loading Solar System...</h2>
+      <p>Initializing 3D environment</p>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
