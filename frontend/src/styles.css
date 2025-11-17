@@ -1,0 +1,13 @@
+/* Import Tailwind CSS */
+@import "tailwindcss";
+
+/* Import our custom component styles */
+@import "./components.css";
+
+/* Additional custom animations that need to be global */
+@keyframes widgetEntrance {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

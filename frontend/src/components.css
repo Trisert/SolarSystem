@@ -1,0 +1,546 @@
+/* @tailwind base;
+@tailwind components;
+@tailwind utilities; */
+
+@import "tailwindcss";
+
+/* Base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: theme('fontFamily.sans');
+  overflow: hidden;
+  background: #000000;
+}
+
+#canvas-container {
+  @apply w-screen h-screen relative;
+}
+
+#ui-overlay {
+  @apply absolute top-0 left-0 w-full h-full pointer-events-none z-[1000];
+}
+
+/* UI Panel Base Component */
+.ui-panel {
+  @apply absolute pointer-events-auto;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: theme('borderRadius.2xl');
+  padding: theme('spacing.4');
+  color: white;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* Panel positioning */
+#controls-panel {
+  @apply top-5 left-5;
+  min-width: theme('spacing.48');
+}
+
+#info-panel {
+  @apply top-5 right-5;
+  min-width: theme('spacing.60');
+  max-width: theme('spacing.72');
+}
+
+/* Loading Screen */
+#loading-screen {
+  @apply absolute top-0 left-0 w-full h-full bg-black flex flex-col items-center justify-center z-[2000];
+  transition: opacity 0.5s ease-out;
+}
+
+.loader {
+  @apply w-12 h-12 border-4 border-white/20 border-t-white rounded-full animate-spin mb-5;
+}
+
+/* Control Components */
+.control-group {
+  @apply mb-4;
+}
+
+.control-group label {
+  @apply block mb-1 text-xs text-gray-300 leading-tight;
+}
+
+.control-group input[type="range"] {
+  @apply w-full h-1 bg-gray-700 rounded-sm appearance-none cursor-pointer;
+}
+
+.control-group input[type="checkbox"] {
+  @apply mr-2;
+}
+
+/* Button Components */
+.btn-primary {
+  @apply bg-blue-500 text-white border-none px-4 py-2 rounded cursor-pointer mr-2 mb-1 text-xs font-medium transition-all duration-200 hover:bg-blue-600 active:scale-95;
+}
+
+.btn-primary:hover {
+  @apply bg-blue-600;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+/* Planet Info */
+.planet-info h3 {
+  @apply mb-3 text-blue-400 font-semibold;
+}
+
+.planet-info p {
+  @apply mb-1 text-sm;
+}
+
+/* Enhanced Search Input */
+.search-container {
+  @apply relative w-full;
+}
+
+#planet-search {
+  @apply w-full px-4 py-3 bg-white/8 backdrop-blur-xl border border-white/15 rounded-2xl text-white text-sm font-medium outline-none transition-all duration-300 shadow-lg;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+#planet-search::placeholder {
+  @apply text-white/50 font-normal;
+}
+
+#planet-search:focus {
+  @apply bg-white/12 border-blue-400/60;
+  box-shadow:
+    0 0 0 3px rgba(74, 158, 255, 0.15),
+    0 8px 32px rgba(0, 0, 0, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Search Dropdown */
+.search-dropdown {
+  @apply absolute top-full left-0 right-0 bg-black/40 backdrop-blur-2xl border border-white/18 rounded-2xl mt-1 max-h-96 overflow-visible z-[1000] w-auto min-w-[300px];
+  box-shadow:
+    0 8px 64px rgba(0, 0, 0, 0.3),
+    0 16px 80px rgba(74, 158, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  visibility: hidden;
+}
+
+.search-dropdown.show {
+  @apply opacity-100 scale-100 visible;
+  transform: translateY(0) scale(1);
+}
+
+/* Filter Pills */
+.search-filters {
+  @apply flex flex-wrap gap-2 p-3 border-b border-white/8 bg-white/2;
+}
+
+.filter-pill {
+  @apply px-3 py-1.5 bg-white/8 border border-white/15 rounded-full text-white/70 text-xs font-medium cursor-pointer transition-all duration-200 whitespace-nowrap flex-shrink-0 hover:bg-white/12 hover:text-white hover:transform hover:-translate-y-0.5;
+}
+
+.filter-pill.active {
+  @apply bg-gradient-to-r from-purple-500 to-purple-700 border-purple-400/50 text-white shadow-lg;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* Search Suggestions */
+.search-suggestions {
+  max-height: 20rem;
+  overflow-y: auto;
+  overflow-x: visible;
+  padding: theme('spacing.2');
+  width: fit-content;
+  min-width: 100%;
+}
+
+/* Custom scrollbar styles */
+.search-suggestions::-webkit-scrollbar {
+  width: 6px;
+}
+
+.search-suggestions::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.search-suggestions::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.search-suggestion {
+  @apply flex items-center justify-between p-3 text-white cursor-pointer text-sm border-b border-white/6 transition-all duration-200 relative bg-transparent hover:bg-blue-400/10 hover:backdrop-blur-sm last:border-b-0;
+}
+
+.search-suggestion.highlighted {
+  @apply bg-blue-400/15 border-l-3 border-blue-400 pl-3.5;
+}
+
+.search-suggestion .planet-content {
+  @apply flex items-center gap-3 flex-1;
+}
+
+.search-suggestion .planet-icon {
+  @apply text-xl w-8 h-8 flex items-center justify-center bg-white/10 rounded-full flex-shrink-0;
+}
+
+.search-suggestion .planet-name {
+  @apply font-semibold text-sm mb-0.5 block;
+}
+
+.search-suggestion .planet-hint {
+  @apply text-xs text-white/60 block;
+}
+
+.planet-tag {
+  @apply text-xs px-1.5 py-0.5 bg-white/10 rounded-full text-white/70 uppercase font-medium tracking-tight;
+}
+
+.search-suggestion mark {
+  @apply bg-gradient-to-r from-blue-400/40 to-purple-400/40 text-white px-0.5 py-0.5 rounded-sm font-semibold;
+}
+
+.suggestion-main {
+  @apply flex-1 cursor-pointer flex items-center gap-3;
+}
+
+.suggestion-actions {
+  @apply flex items-center gap-2 ml-3;
+}
+
+.follow-from-search, .focus-from-search {
+  @apply px-3 py-2 border-none rounded-lg cursor-pointer text-xs font-semibold transition-all duration-200 relative overflow-hidden w-full text-center backdrop-blur-sm hover:-translate-y-0.5;
+}
+
+.follow-from-search {
+  @apply bg-gradient-to-r from-green-500/85 to-teal-500/85 text-white;
+  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.2);
+}
+
+.follow-from-search:hover {
+  @apply from-green-500 to-teal-500;
+  box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.focus-from-search {
+  @apply bg-blue-400/25 text-white border border-blue-400/40;
+  box-shadow: 0 2px 8px rgba(74, 158, 255, 0.15);
+}
+
+.focus-from-search:hover {
+  @apply bg-blue-400/35 border-blue-400/60;
+  box-shadow: 0 6px 20px rgba(74, 158, 255, 0.25);
+}
+
+.search-no-results {
+  @apply p-6 text-white/60 text-sm text-center italic bg-white/2;
+}
+
+/* All Planets Section */
+.search-all-planets {
+  @apply p-4 border-b border-white/8 bg-white/2;
+}
+
+.search-all-planets-title {
+  @apply text-xs uppercase tracking-wider text-white/60 mb-3 font-semibold text-center;
+}
+
+.all-planets-container {
+  max-height: 24rem;
+  overflow-y: auto;
+  overflow-x: visible;
+  padding: theme('spacing.4');
+  width: fit-content;
+  min-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: theme('spacing.4');
+}
+
+/* Custom scrollbar for all planets container */
+.all-planets-container::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.all-planets-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.all-planets-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.all-planet-item {
+  @apply flex flex-col items-center justify-between p-4 bg-white/5 backdrop-blur-xl border border-white/15 rounded-2xl cursor-pointer transition-all duration-300 relative min-h-[200px] w-44 flex-shrink-0 hover:bg-white/12 hover:border-blue-400/40 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.all-planet-content {
+  @apply flex flex-col items-center gap-3 flex-1 text-center w-full;
+}
+
+.all-planet-icon {
+  @apply text-3xl w-14 h-14 flex items-center justify-center bg-white/15 rounded-full flex-shrink-0;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.all-planet-info {
+  @apply flex-1 min-w-0 flex flex-col items-center gap-1 w-full;
+}
+
+.all-planet-name {
+  @apply font-bold text-base mb-0.5 block text-white text-center leading-tight;
+}
+
+.all-planet-type {
+  @apply text-[10px] text-white/80 uppercase tracking-tight mb-1.5 block text-center font-semibold px-2 py-0.5 bg-white/10 rounded-lg;
+}
+
+.all-planet-description {
+  @apply text-[11px] text-white/60 leading-snug mb-1.5 block text-center max-w-[140px];
+}
+
+.all-planet-distance {
+  @apply text-[10px] text-white/70 font-semibold bg-white/8 px-1.5 py-0.5 rounded mt-auto;
+}
+
+.all-planet-actions {
+  @apply flex flex-col gap-1.5 mt-3 flex-shrink-0 w-full;
+}
+
+/* Search Hints */
+.search-hints {
+  @apply px-4 py-2 bg-white/2 border-t border-white/8 text-[11px] text-white/50 text-center;
+}
+
+/* Keyboard shortcuts */
+.keyboard-hint {
+  @apply inline-block bg-white/10 px-1.5 py-0.5 rounded text-[11px] text-white/70 ml-1.5 font-mono;
+}
+
+kbd {
+  @apply bg-white/15 border border-white/20 rounded px-1.5 py-0.5 text-[10px] font-semibold text-white/80 font-mono shadow-sm inline-block mx-0.5;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Follow Mode */
+#follow-status {
+  @apply mb-4 hidden;
+}
+
+.follow-indicator {
+  @apply bg-blue-400/20 border border-blue-400/40 rounded-lg px-3 py-2 text-sm text-center;
+  animation: followPulse 2s infinite;
+}
+
+.follow-indicator.active {
+  @apply bg-green-500/30 border-green-500/50;
+}
+
+.follow-indicator strong {
+  @apply text-blue-400;
+}
+
+.follow-indicator.active strong {
+  @apply text-green-400;
+}
+
+#follow-button {
+  @apply w-full bg-gradient-to-r from-purple-500 to-purple-700 mb-2.5 hover:from-purple-600 hover:to-purple-800 transition-all duration-200;
+}
+
+#follow-button.following {
+  @apply bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .search-dropdown {
+    @apply max-h-96 min-w-[280px] overflow-y-auto overflow-x-visible rounded-[20px];
+  }
+
+  .filter-pill {
+    @apply px-3.5 py-2 text-[13px];
+  }
+
+  .all-planet-item {
+    @apply p-3.5 mb-1.5 flex-row items-center justify-between min-h-auto w-full hover:translate-y-0 hover:scale-100;
+  }
+
+  .all-planet-content {
+    @apply w-full flex-row text-left items-center gap-3;
+  }
+
+  .all-planet-icon {
+    @apply text-xl w-9 h-9 flex-shrink-0;
+  }
+
+  .all-planet-info {
+    @apply items-start text-left w-auto;
+  }
+
+  .all-planet-name {
+    @apply text-base text-left;
+  }
+
+  .all-planet-type {
+    @apply text-[11px] text-left;
+  }
+
+  .all-planet-description {
+    @apply text-[12px] text-left max-w-none;
+  }
+
+  .all-planet-actions {
+    @apply w-auto ml-3 flex-row justify-end gap-1.5;
+  }
+
+  .follow-from-search, .focus-from-search {
+    @apply w-auto min-w-[60px] px-2.5 py-1.5 text-[11px];
+  }
+
+  .all-planets-container {
+    @apply block max-h-72 overflow-y-auto overflow-x-visible p-2 gap-0 w-fit min-w-full;
+  }
+
+  .suggestion-actions {
+    @apply flex-col gap-1.5;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1200px) {
+  .search-dropdown {
+    @apply max-h-80 min-w-[350px] overflow-visible;
+  }
+
+  .all-planets-container {
+    @apply grid-cols-2 gap-3.5 max-h-72 p-3.5;
+  }
+
+  .all-planet-item {
+    @apply p-3.5 min-h-[180px] w-40;
+  }
+
+  .all-planet-icon {
+    @apply text-[28px] w-12 h-12;
+  }
+
+  .all-planet-name {
+    @apply text-[14px];
+  }
+
+  .all-planet-type {
+    @apply text-[9px];
+  }
+
+  .all-planet-description {
+    @apply text-[10px];
+  }
+
+  .all-planet-distance {
+    @apply text-[9px];
+  }
+}
+
+@media (min-width: 1201px) {
+  .search-dropdown {
+    @apply max-h-80 min-w-[400px] left-1/2 -translate-x-1/2 overflow-visible;
+  }
+
+  .search-dropdown.show {
+    @apply -translate-x-1/2;
+  }
+
+  .all-planets-container {
+    @apply grid-cols-4 gap-4 max-h-96 p-5 justify-center;
+  }
+
+  .all-planet-item {
+    @apply p-4 min-h-[200px] w-44;
+  }
+
+  .all-planet-icon {
+    @apply text-2xl w-14 h-14;
+  }
+}
+
+/* Desktop hover effects */
+@media (min-width: 768px) {
+  .search-suggestions {
+    @apply grid grid-cols-1 gap-2 p-3 w-fit;
+  }
+
+  .search-suggestion {
+    @apply grid grid-cols-[auto_1fr_auto] items-center gap-3 p-3 mb-0;
+  }
+
+  .search-suggestion .planet-content {
+    @apply grid grid-cols-[auto_1fr] items-center gap-3;
+  }
+
+  .all-planets-container {
+    @apply grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 max-h-96 overflow-y-auto scroll-smooth;
+  }
+
+  .all-planets-container::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+
+  .all-planets-container::-webkit-scrollbar-track {
+    @apply bg-white/5 rounded;
+  }
+
+  .all-planets-container::-webkit-scrollbar-thumb {
+    @apply bg-white/30 rounded border border-white/10 hover:bg-white/40;
+  }
+
+  .all-planet-item:nth-child(1) { animation-delay: 0.05s; }
+  .all-planet-item:nth-child(2) { animation-delay: 0.1s; }
+  .all-planet-item:nth-child(3) { animation-delay: 0.15s; }
+  .all-planet-item:nth-child(4) { animation-delay: 0.2s; }
+  .all-planet-item:nth-child(5) { animation-delay: 0.25s; }
+  .all-planet-item:nth-child(6) { animation-delay: 0.3s; }
+  .all-planet-item:nth-child(7) { animation-delay: 0.35s; }
+  .all-planet-item:nth-child(8) { animation-delay: 0.4s; }
+  .all-planet-item:nth-child(9) { animation-delay: 0.45s; }
+
+  .all-planet-item:hover {
+    @apply z-10;
+  }
+
+  .all-planet-icon {
+    @apply transition-all duration-300;
+  }
+
+  .all-planet-item:hover .all-planet-icon {
+    @apply scale-110 rotate-3;
+  }
+}
+
+/* Mobile scrollbar styles */
+.search-suggestions::-webkit-scrollbar,
+.all-planets-container::-webkit-scrollbar {
+  @apply w-1.5 h-1.5;
+}
+
+.search-suggestions::-webkit-scrollbar-track,
+.all-planets-container::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+.search-suggestions::-webkit-scrollbar-thumb,
+.all-planets-container::-webkit-scrollbar-thumb {
+  @apply bg-white/20 rounded;
+}
