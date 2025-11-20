@@ -1,10 +1,18 @@
 import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
 
 export default defineConfig({
+  plugins: [react()],
   root: '.',
   build: {
     outDir: '../dist',
     emptyOutDir: true,
+  },
+  css: {
+    modules: {
+      localsConvention: 'camelCase',
+      generateScopedName: '[name]__[local]___[hash:base64:5]'
+    }
   },
   server: {
     port: 3000,
@@ -14,9 +22,5 @@ export default defineConfig({
         changeOrigin: true
       }
     }
-  },
-  css: {
-    postcss: './postcss.config.js',
-    devSourcemap: true
   }
 })

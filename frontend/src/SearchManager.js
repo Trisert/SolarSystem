@@ -12,12 +12,24 @@ export class SearchManager {
     this.allPlanetsContainer = document.getElementById('all-planets-container');
     this.searchHints = document.getElementById('search-hints');
 
+    // Create modal backdrop
+    this.searchBackdrop = this.createBackdrop();
+
     // Search state
     this.isSearchVisible = false;
     this.selectedIndex = -1;
     this.searchResults = [];
     this.searchTimeout = null;
     this.activeFilter = null;
+
+    // Positioning state
+    this.viewportCheckTimeout = null;
+    this.lastViewportCheck = 0;
+
+    // Adaptive positioning state
+    this.isMobile = false;
+    this.currentMode = 'desktop'; // 'desktop' or 'mobile'
+    this.adaptiveUpdateTimeout = null;
 
     // Planet data for search
     this.planetData = this.getPlanetSearchData();
@@ -29,6 +41,106 @@ export class SearchManager {
     this.setupEventListeners();
     this.setupKeyboardShortcuts();
     this.setupFilterButtons();
+    this.setupModalBehavior();
+    this.setupViewportHandling();
+    this.setupAdaptivePositioning();
+  }
+
+  createBackdrop() {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'search-backdrop mobile-only';
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(backdrop);
+    return backdrop;
+  }
+
+  setupModalBehavior() {
+    // Handle backdrop clicks to close dropdown
+    this.searchBackdrop.addEventListener('click', () => {
+      this.hideDropdown();
+    });
+
+    // Handle escape key for modal closing
+    const handleEscape = (e) => {
+      if (e.key === 'Escape' && this.isSearchVisible) {
+        e.preventDefault();
+        this.hideDropdown();
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+
+    // Focus management
+    this.searchDropdown.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'opacity' && this.isSearchVisible) {
+        // Focus trap - cycle focus within the dropdown
+        this.trapFocus();
+      }
+    });
+  }
+
+  trapFocus() {
+    if (!this.isSearchVisible) return;
+
+    const focusableElements = this.searchDropdown.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+
+    if (focusableElements.length > 0) {
+      focusableElements[0].focus();
+    }
+
+    // Add enhanced touch support for mobile
+    if (this.currentMode === 'mobile') {
+      this.addTouchSupport();
+    }
+  }
+
+  addTouchSupport() {
+    // Add touch event listeners for better mobile experience
+    const suggestions = this.searchDropdown.querySelectorAll('.search-suggestion');
+
+    suggestions.forEach((suggestion, index) => {
+      // Handle touch start for immediate visual feedback
+      suggestion.addEventListener('touchstart', (e) => {
+        requestAnimationFrame(() => {
+          this.highlightResult(index);
+        });
+      }, { passive: true });
+
+      // Handle touch end for selection
+      suggestion.addEventListener('touchend', (e) => {
+        e.preventDefault(); // Prevent mouse events
+        const planetId = suggestion.dataset.planetId;
+        if (planetId) {
+          const planet = this.planetData.find(p => p.id === planetId);
+          if (planet) {
+            // Small delay for visual feedback
+            setTimeout(() => {
+              this.selectPlanet(planet, false);
+            }, 100);
+          }
+        }
+      });
+    });
+
+    // Add swipe to dismiss on mobile
+    let touchStartY = 0;
+    let touchEndY = 0;
+
+    this.searchDropdown.addEventListener('touchstart', (e) => {
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    this.searchDropdown.addEventListener('touchend', (e) => {
+      touchEndY = e.changedTouches[0].screenY;
+      const swipeDistance = touchStartY - touchEndY;
+
+      // Swipe down to dismiss
+      if (Math.abs(swipeDistance) > 50 && swipeDistance > 0) {
+        this.hideDropdown();
+      }
+    }, { passive: true });
   }
 
   getPlanetSearchData() {
@@ -175,6 +287,194 @@ export class SearchManager {
     return details.description;
   }
 
+  // Adaptive positioning methods
+
+  calculateOptimalPosition() {
+    const searchRect = this.searchInput.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+    const isMobile = viewportWidth < 768;
+
+    if (isMobile) {
+      // Mobile: anchored positioning
+      const availableHeightBelow = viewportHeight - searchRect.bottom - 20; // 20px margin
+      const availableHeightAbove = searchRect.top - 20;
+
+      let top, maxHeight;
+
+      // Prefer positioning below, but if there's not enough space, position above
+      if (availableHeightBelow >= 200) {
+        top = searchRect.bottom + 8; // 8px gap
+        maxHeight = Math.min(availableHeightBelow, viewportHeight * 0.6);
+      } else if (availableHeightAbove >= 200) {
+        top = searchRect.top - 8; // Position above
+        maxHeight = Math.min(availableHeightAbove, viewportHeight * 0.6);
+      } else {
+        // Fallback: position below with scroll
+        top = searchRect.bottom + 8;
+        maxHeight = Math.max(availableHeightBelow, 200);
+      }
+
+      return {
+        position: 'anchored',
+        left: Math.max(16, searchRect.left), // Minimum 16px from left edge
+        top: top,
+        width: Math.min(searchRect.width, viewportWidth - 32), // Max width with margins
+        maxWidth: viewportWidth - 32,
+        maxHeight: maxHeight,
+        mode: 'mobile'
+      };
+    } else {
+      // Desktop: centered modal
+      return {
+        position: 'centered',
+        left: '50%',
+        top: '50%',
+        width: '90vw',
+        maxWidth: '70vw',
+        height: '70vh',
+        maxHeight: '80vh',
+        mode: 'desktop'
+      };
+    }
+  }
+
+  updateAdaptivePosition() {
+    // Clear any pending updates
+    if (this.adaptiveUpdateTimeout) {
+      clearTimeout(this.adaptiveUpdateTimeout);
+    }
+
+    // Debounce position updates with requestAnimationFrame for smooth performance
+    this.adaptiveUpdateTimeout = setTimeout(() => {
+      requestAnimationFrame(() => {
+        const viewportWidth = window.innerWidth;
+        const newIsMobile = viewportWidth < 768;
+
+        // Only update if mode changed
+        if (newIsMobile !== this.isMobile) {
+          this.isMobile = newIsMobile;
+          this.currentMode = this.isMobile ? 'mobile' : 'desktop';
+
+          // Update CSS classes
+          this.updateAdaptiveClasses();
+
+          // If dropdown is visible, reposition it
+          if (this.isSearchVisible) {
+            this.repositionDropdown();
+          }
+        }
+      });
+    }, 150); // 150ms debounce delay
+  }
+
+  updateAdaptiveClasses() {
+    // Remove existing adaptive classes
+    this.searchDropdown.classList.remove('adaptive', 'desktop', 'mobile');
+    this.searchBackdrop.classList.remove('mobile-only', 'show-desktop');
+    this.searchSuggestions.classList.remove('adaptive-content');
+    this.allPlanetsContainer.classList.remove('adaptive-content');
+
+    // Add current adaptive classes BEFORE showing dropdown to ensure proper timing
+    this.searchDropdown.classList.add('adaptive', this.currentMode);
+
+    if (this.currentMode === 'desktop') {
+      this.searchBackdrop.classList.add('mobile-only', 'show-desktop');
+    } else {
+      this.searchBackdrop.classList.add('mobile-only');
+    }
+
+    // Add adaptive content classes to containers
+    this.searchSuggestions.classList.add('adaptive-content');
+    this.allPlanetsContainer.classList.add('adaptive-content');
+
+    // Update suggestion elements with adaptive item class
+    const suggestions = this.searchSuggestions.querySelectorAll('.search-suggestion');
+    suggestions.forEach(suggestion => {
+      suggestion.classList.add('adaptive-item');
+    });
+  }
+
+  repositionDropdown() {
+    // CSS handles all desktop positioning automatically
+    // Only apply JavaScript positioning for mobile anchored mode
+    if (this.currentMode === 'mobile') {
+      const position = this.calculateOptimalPosition();
+
+      if (position.position === 'anchored') {
+        // Mobile anchored positioning - JavaScript control
+        this.searchDropdown.style.position = 'absolute';
+        this.searchDropdown.style.left = `${position.left}px`;
+        this.searchDropdown.style.top = `${position.top}px`;
+        this.searchDropdown.style.width = `${position.width}px`;
+        this.searchDropdown.style.maxWidth = `${position.maxWidth}px`;
+        this.searchDropdown.style.maxHeight = `${position.maxHeight}px`;
+        this.searchDropdown.style.height = 'auto';
+      }
+    } else {
+      // Desktop mode - let CSS handle all positioning
+      // Remove any inline styles that might interfere with CSS positioning
+      this.searchDropdown.style.removeProperty('position');
+      this.searchDropdown.style.removeProperty('left');
+      this.searchDropdown.style.removeProperty('top');
+      this.searchDropdown.style.removeProperty('width');
+      this.searchDropdown.style.removeProperty('max-width');
+      this.searchDropdown.style.removeProperty('height');
+      this.searchDropdown.style.removeProperty('max-height');
+      this.searchDropdown.style.removeProperty('transform');
+    }
+  }
+
+  setupAdaptivePositioning() {
+    // Initialize current mode
+    this.updateAdaptivePosition();
+
+    // Add window resize listener with debouncing
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        this.updateAdaptivePosition();
+
+        // If dropdown is visible, reposition it immediately
+        if (this.isSearchVisible) {
+          this.repositionDropdown();
+        }
+      }, 100);
+    });
+
+    // Add orientation change listener for mobile devices
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        this.updateAdaptivePosition();
+        if (this.isSearchVisible) {
+          this.repositionDropdown();
+        }
+      }, 200); // Allow time for orientation change to complete
+    });
+
+    // Handle viewport size changes (useful for mobile browsers with dynamic viewport)
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        this.updateAdaptivePosition();
+        if (this.isSearchVisible) {
+          this.repositionDropdown();
+        }
+      });
+    }
+
+    // Handle scroll events for mobile anchored positioning
+    window.addEventListener('scroll', () => {
+      if (this.isSearchVisible && this.currentMode === 'mobile') {
+        // Debounce scroll updates
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+          this.repositionDropdown();
+        }, 50);
+      }
+    }, { passive: true });
+  }
+
   setupEventListeners() {
     // Search input events
     this.searchInput.addEventListener('input', (e) => {
@@ -199,8 +499,17 @@ export class SearchManager {
 
     // Click outside to close
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#search-container')) {
-        this.hideDropdown();
+      // On desktop, close when clicking outside the search container
+      // On mobile, only close when clicking outside both search container and dropdown
+      if (this.currentMode === 'desktop') {
+        if (!e.target.closest('#search-container')) {
+          this.hideDropdown();
+        }
+      } else {
+        // Mobile: more forgiving - only close if clicking outside both areas
+        if (!e.target.closest('#search-container') && !e.target.closest('#search-dropdown')) {
+          this.hideDropdown();
+        }
       }
     });
 
@@ -241,6 +550,13 @@ export class SearchManager {
             this.clearSearch();
             break;
         }
+      }
+
+      // Handle escape key when dropdown is visible (for mobile accessibility)
+      if (e.key === 'Escape' && this.isSearchVisible && document.activeElement !== this.searchInput) {
+        e.preventDefault();
+        this.hideDropdown();
+        this.searchInput.focus();
       }
     });
   }
@@ -293,9 +609,12 @@ export class SearchManager {
       this.searchFilters.style.display = 'flex';
     }
 
+    // Ensure adaptive classes are applied
+    this.updateAdaptiveClasses();
+
     if (results.length === 0) {
       this.searchSuggestions.innerHTML = `
-        <div class="search-no-results">
+        <div class="search-no-results adaptive-item">
           No planets found for "${query}"
         </div>
       `;
@@ -461,24 +780,7 @@ export class SearchManager {
     this.searchInput.blur();
   }
 
-  showDropdown() {
-    this.searchDropdown.style.display = 'block';
-    // Trigger animation
-    requestAnimationFrame(() => {
-      this.searchDropdown.classList.add('show');
-    });
-  }
-
-  hideDropdown() {
-    this.searchDropdown.classList.remove('show');
-    // Hide all sections after animation
-    setTimeout(() => {
-      this.searchFilters.style.display = 'none';
-      this.searchAllPlanets.style.display = 'none';
-      this.searchHints.style.display = 'none';
-    }, 300);
-  }
-
+  
   showNotification(message, duration = 2000, type = 'success') {
     // Create notification element
     const notification = document.createElement('div');
@@ -600,6 +902,9 @@ export class SearchManager {
     this.searchAllPlanets.style.display = 'block';
     this.searchHints.style.display = 'block';
 
+    // Ensure adaptive classes are applied
+    this.updateAdaptiveClasses();
+
     this.populateAllPlanets();
     this.showDropdown();
   }
@@ -689,40 +994,17 @@ export class SearchManager {
 
   createSuggestionElement(planet, query, index) {
     const div = document.createElement('div');
-    div.className = 'search-suggestion';
+    div.className = 'search-suggestion adaptive-item';
     div.dataset.index = index;
     div.dataset.planetId = planet.id;
 
     // Highlight matching text
     const highlightedName = this.highlightMatch(planet.displayName, query);
 
-    // Create tags HTML
-    const tagsHtml = planet.tags.map(tag => `<span class="planet-tag">${tag}</span>`).join('');
+    // Create adaptive content based on current mode
+    const adaptiveContent = this.createAdaptiveSuggestionContent(planet, highlightedName, query);
 
-    div.innerHTML = `
-      <div class="suggestion-main">
-        <div class="planet-content">
-          <div class="planet-icon">${planet.emoji}</div>
-          <div class="planet-info">
-            <span class="planet-name">${highlightedName}</span>
-            <span class="planet-hint">${planet.description}</span>
-            <div class="planet-meta">
-              <span class="planet-tag">${planet.distance}</span>
-              <span class="planet-tag">${planet.period}</span>
-              ${tagsHtml}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="suggestion-actions">
-        <button class="focus-from-search" data-planet-id="${planet.id}" title="Focus on this planet">
-          Focus
-        </button>
-        <button class="follow-from-search" data-planet-id="${planet.id}" title="Follow this planet">
-          Follow
-        </button>
-      </div>
-    `;
+    div.innerHTML = adaptiveContent;
 
     // Add event listeners for main suggestion click (focus)
     const suggestionMain = div.querySelector('.suggestion-main');
@@ -732,22 +1014,228 @@ export class SearchManager {
 
     // Add event listener for focus button
     const focusButton = div.querySelector('.focus-from-search');
-    focusButton.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.selectPlanet(planet, false);
-    });
+    if (focusButton) {
+      focusButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.selectPlanet(planet, false);
+      });
+    }
 
     // Add event listener for follow button
     const followButton = div.querySelector('.follow-from-search');
-    followButton.addEventListener('click', (e) => {
-      e.stopPropagation(); // Prevent main suggestion click
-      this.selectPlanet(planet, true); // Follow mode
-    });
+    if (followButton) {
+      followButton.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent main suggestion click
+        this.selectPlanet(planet, true); // Follow mode
+      });
+    }
 
     div.addEventListener('mouseenter', () => {
       this.highlightResult(index);
     });
 
     return div;
+  }
+
+  createAdaptiveSuggestionContent(planet, highlightedName, query) {
+    if (this.currentMode === 'mobile') {
+      // Mobile: Icon, Name, Distance, Action buttons only
+      return `
+        <div class="suggestion-main">
+          <div class="planet-content">
+            <div class="planet-icon">${planet.emoji}</div>
+            <div class="planet-info">
+              <span class="planet-name">${highlightedName}</span>
+              <span class="planet-hint">${planet.description}</span>
+              <div class="planet-distance-mobile">${planet.distance}</div>
+            </div>
+          </div>
+        </div>
+        <div class="suggestion-actions">
+          <button class="focus-from-search" data-planet-id="${planet.id}" title="Focus">
+            📍
+          </button>
+          <button class="follow-from-search" data-planet-id="${planet.id}" title="Follow">
+            🎯
+          </button>
+        </div>
+      `;
+    } else if (this.currentMode === 'desktop') {
+      // Desktop: Full details including orbital period, tags, descriptions
+      const tagsHtml = planet.tags.map(tag => `<span class="planet-tag">${tag}</span>`).join('');
+      const typeLabel = this.getPlanetTypeLabel(planet.type);
+
+      return `
+        <div class="suggestion-main">
+          <div class="planet-content">
+            <div class="planet-icon">${planet.emoji}</div>
+            <div class="planet-info">
+              <span class="planet-name">${highlightedName}</span>
+              <span class="planet-hint">${planet.description}</span>
+              <div class="planet-meta">
+                <span class="planet-tag type-tag">${typeLabel}</span>
+                <span class="planet-tag">${planet.distance}</span>
+                <span class="planet-tag">${planet.period}</span>
+                ${tagsHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="suggestion-actions">
+          <button class="focus-from-search" data-planet-id="${planet.id}" title="Focus on this planet">
+            Focus
+          </button>
+          <button class="follow-from-search" data-planet-id="${planet.id}" title="Follow this planet">
+            Follow
+          </button>
+        </div>
+      `;
+    } else {
+      // Tablet (fallback to full desktop content but slightly simplified)
+      const tagsHtml = planet.tags.slice(0, 2).map(tag => `<span class="planet-tag">${tag}</span>`).join('');
+      const typeLabel = this.getPlanetTypeLabel(planet.type);
+
+      return `
+        <div class="suggestion-main">
+          <div class="planet-content">
+            <div class="planet-icon">${planet.emoji}</div>
+            <div class="planet-info">
+              <span class="planet-name">${highlightedName}</span>
+              <span class="planet-hint">${planet.description}</span>
+              <div class="planet-meta">
+                <span class="planet-tag type-tag">${typeLabel}</span>
+                <span class="planet-tag">${planet.distance}</span>
+                ${tagsHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="suggestion-actions">
+          <button class="focus-from-search" data-planet-id="${planet.id}" title="Focus">
+            Focus
+          </button>
+          <button class="follow-from-search" data-planet-id="${planet.id}" title="Follow">
+            Follow
+          </button>
+        </div>
+      `;
+    }
+  }
+
+  // Viewport handling methods - simplified for modal centering
+  setupViewportHandling() {
+    // Add window resize listener for responsive adjustments
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        if (this.isSearchVisible) {
+          // CSS handles responsive sizing automatically
+          // Just ensure proper scroll behavior
+          this.ensureDropdownVisibility();
+        }
+      }, 100);
+    });
+
+    // Add orientation change listener for mobile devices
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        if (this.isSearchVisible) {
+          this.ensureDropdownVisibility();
+        }
+      }, 200); // Allow time for orientation change to complete
+    });
+
+    // Handle viewport size changes (useful for mobile browsers)
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        if (this.isSearchVisible) {
+          this.ensureDropdownVisibility();
+        }
+      });
+    }
+  }
+
+  ensureDropdownVisibility() {
+    // Ensure dropdown remains properly centered and sized
+    // Most positioning is handled by CSS with fixed positioning and transforms
+    // This method ensures the modal remains accessible on viewport changes
+
+    if (!this.searchDropdown || !this.isSearchVisible) return;
+
+    // Force a reflow to ensure CSS media queries are applied
+    this.searchDropdown.offsetHeight;
+
+    // For desktop mode, CSS handles backdrop positioning completely
+    // For mobile mode, ensure backdrop covers entire viewport
+    if (this.currentMode === 'mobile') {
+      this.searchBackdrop.style.width = `${window.innerWidth}px`;
+      this.searchBackdrop.style.height = `${window.innerHeight}px`;
+    } else {
+      // Remove any inline styles that might interfere with CSS backdrop positioning
+      this.searchBackdrop.style.removeProperty('width');
+      this.searchBackdrop.style.removeProperty('height');
+    }
+  }
+
+  showDropdown() {
+    // Ensure desktop classes are applied BEFORE any positioning to prevent conflicts
+    this.updateAdaptivePosition();
+    this.updateAdaptiveClasses();
+
+    // Position the dropdown (only affects mobile mode)
+    this.repositionDropdown();
+
+    // Show dropdown container first (but keep it hidden/invisible)
+    this.searchDropdown.style.display = 'flex';
+
+    // Synchronized backdrop and dropdown animation with proper timing
+    if (this.currentMode === 'desktop') {
+      // For desktop: Show backdrop first, then dropdown with smooth transition
+      this.searchBackdrop.classList.add('show');
+
+      // Use double requestAnimationFrame to ensure backdrop transition is visible
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          this.searchDropdown.classList.add('show');
+        });
+      });
+    } else {
+      // For mobile: Show dropdown immediately (no backdrop timing needed)
+      requestAnimationFrame(() => {
+        this.searchDropdown.classList.add('show');
+      });
+    }
+
+    // Set ARIA attributes for accessibility
+    this.searchDropdown.setAttribute('aria-modal', 'true');
+    this.searchDropdown.setAttribute('role', 'dialog');
+    this.searchDropdown.setAttribute('aria-label', 'Planet Search');
+
+    this.isSearchVisible = true;
+  }
+
+  hideDropdown() {
+    // Remove show class from dropdown and backdrop simultaneously for smooth transition
+    this.searchDropdown.classList.remove('show');
+    this.searchBackdrop.classList.remove('show');
+
+    // Remove ARIA attributes immediately
+    this.searchDropdown.removeAttribute('aria-modal');
+    this.searchDropdown.removeAttribute('role');
+    this.searchDropdown.removeAttribute('aria-label');
+
+    this.isSearchVisible = false;
+
+    // Hide all sections and dropdown after CSS transition completes
+    // Using requestAnimationFrame for better timing precision
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        this.searchFilters.style.display = 'none';
+        this.searchAllPlanets.style.display = 'none';
+        this.searchHints.style.display = 'none';
+        this.searchDropdown.style.display = 'none';
+      }, 300); // Match CSS transition duration
+    });
   }
 }

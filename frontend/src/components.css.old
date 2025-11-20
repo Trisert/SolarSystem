@@ -118,22 +118,109 @@ body {
   transform: translateY(-1px);
 }
 
-/* Search Dropdown */
-.search-dropdown {
-  @apply absolute top-full left-0 right-0 bg-black/40 backdrop-blur-2xl border border-white/18 rounded-2xl mt-1 max-h-96 overflow-visible z-[1000] w-auto min-w-[300px];
-  box-shadow:
-    0 8px 64px rgba(0, 0, 0, 0.3),
-    0 16px 80px rgba(74, 158, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  opacity: 0;
-  transform: translateY(-8px) scale(0.98);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  visibility: hidden;
+/* Modal Backdrop - Enhanced for desktop centering */
+.search-backdrop {
+  @apply fixed top-0 left-0 w-screen h-screen bg-black/60 backdrop-blur-sm z-[999] opacity-0 invisible transition-all duration-300 ease-out;
+  /* Ensure backdrop covers full viewport and is behind dropdown but above other content */
+  pointer-events: none;
+  /* Force proper positioning to prevent viewport issues */
+  width: 100vw !important;
+  height: 100vh !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
 }
 
-.search-dropdown.show {
-  @apply opacity-100 scale-100 visible;
+.search-backdrop.show {
+  @apply opacity-100 visible;
+  pointer-events: auto;
+}
+
+/* Search Dropdown - Enhanced for desktop centering */
+.search-dropdown {
+  @apply bg-black/40 backdrop-blur-2xl border border-white/18 rounded-2xl overflow-hidden z-[1000];
+  box-shadow:
+    0 16px 96px rgba(0, 0, 0, 0.4),
+    0 32px 120px rgba(74, 158, 255, 0.15),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  /* Ensure proper containment and scrolling */
+  contain: layout style paint;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* Enhanced border glow effect */
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 40px rgba(74, 158, 255, 0.2),
+    0 16px 96px rgba(0, 0, 0, 0.4),
+    0 32px 120px rgba(74, 158, 255, 0.15);
+  /* Prevent JavaScript positioning override for desktop mode */
+  pointer-events: auto;
+}
+
+/* Desktop Centered Modal (≥768px) - Strengthened CSS positioning */
+.search-dropdown.adaptive.desktop {
+  @apply fixed top-1/2 left-1/2;
+  width: 90vw;
+  max-width: 70vw;
+  height: 70vh;
+  max-height: 80vh;
+  transform: translate(-50%, -50%) scale(0.96);
+  /* Force CSS positioning and prevent JavaScript overrides */
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  /* Ensure centering transform has highest specificity */
+  transform: translate(-50%, -50%) scale(0.96) !important;
+  /* Z-index layering to ensure dropdown appears above backdrop */
+  z-index: 1000;
+}
+
+.search-dropdown.adaptive.desktop.show {
+  @apply opacity-100 visible;
+  /* Preserve centering while scaling up for animation */
+  transform: translate(-50%, -50%) scale(1) !important;
+}
+
+/* Mobile Anchored Dropdown (<768px) - JavaScript positioning allowed */
+.search-dropdown.adaptive.mobile {
+  @apply absolute;
+  border-radius: theme('borderRadius.xl');
+  transform: translateY(-8px) scale(0.98);
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.3),
+    0 16px 60px rgba(74, 158, 255, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  max-height: 60vh;
+  min-height: 200px;
+  /* Allow JavaScript positioning for mobile anchored mode */
+  position: absolute;
+}
+
+.search-dropdown.adaptive.mobile.show {
+  @apply opacity-100 visible;
   transform: translateY(0) scale(1);
+}
+
+/* Mobile-only backdrop - Enhanced for desktop backdrop visibility */
+.search-backdrop.mobile-only {
+  @apply hidden;
+}
+
+.search-backdrop.mobile-only.show-desktop {
+  @apply block;
+  /* Ensure backdrop is visible and covers full viewport in desktop mode */
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 999 !important;
 }
 
 /* Filter Pills */
@@ -152,12 +239,166 @@ body {
 
 /* Search Suggestions */
 .search-suggestions {
-  max-height: 20rem;
+  flex: 1;
   overflow-y: auto;
-  overflow-x: visible;
+  overflow-x: hidden;
   padding: theme('spacing.2');
-  width: fit-content;
-  min-width: 100%;
+  width: 100%;
+  min-width: 0;
+  /* Ensure proper text wrapping */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  /* Prevent content overflow */
+  contain: layout;
+  /* Allow to grow and shrink */
+  flex-basis: 0;
+}
+
+/* Adaptive Content Layouts */
+.search-suggestions.adaptive-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: theme('spacing.2');
+  width: 100%;
+  min-width: 0;
+  /* Ensure proper text wrapping */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  /* Prevent content overflow */
+  contain: layout;
+  /* Allow to grow and shrink */
+  flex-basis: 0;
+}
+
+/* Desktop (≥1200px): 4-column grid with full planet cards */
+@media (min-width: 1200px) {
+  .search-suggestions.adaptive-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: theme('spacing.4');
+    padding: theme('spacing.4');
+    align-content: start;
+  }
+
+  .search-suggestion.adaptive-item {
+    @apply p-4 bg-white/5 backdrop-blur-xl border border-white/15 rounded-2xl;
+    min-height: 180px;
+    flex-direction: column;
+    gap: theme('spacing.3');
+  }
+
+  .search-suggestion.adaptive-item .planet-content {
+    @apply flex-col text-center gap-3;
+  }
+
+  .search-suggestion.adaptive-item .planet-icon {
+    @apply text-3xl w-14 h-14;
+  }
+
+  .search-suggestion.adaptive-item .planet-meta {
+    @apply flex flex-wrap gap-1 justify-center mt-2;
+  }
+}
+
+/* Tablet (768px-1199px): 2-column grid with compact cards */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .search-suggestions.adaptive-content {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: theme('spacing.3');
+    padding: theme('spacing.3');
+    align-content: start;
+  }
+
+  .search-suggestion.adaptive-item {
+    @apply p-3 bg-white/5 backdrop-blur-xl border border-white/15 rounded-xl;
+    min-height: 140px;
+    flex-direction: column;
+    gap: theme('spacing.2');
+  }
+
+  .search-suggestion.adaptive-item .planet-content {
+    @apply flex-col text-center gap-2;
+  }
+
+  .search-suggestion.adaptive-item .planet-icon {
+    @apply text-2xl w-12 h-12;
+  }
+
+  .search-suggestion.adaptive-item .planet-meta {
+    @apply flex flex-wrap gap-1 justify-center mt-1;
+  }
+}
+
+/* Mobile (<768px): Single column list with minimal info */
+@media (max-width: 767px) {
+  .search-suggestions.adaptive-content {
+    display: block;
+    padding: theme('spacing.2');
+  }
+
+  .search-suggestion.adaptive-item {
+    @apply p-3 border-b border-white/8;
+    min-height: 60px;
+    flex-direction: row;
+    gap: theme('spacing.2');
+  }
+
+  .search-suggestion.adaptive-item .planet-content {
+    @apply flex-row items-center gap-3 flex-1;
+  }
+
+  .search-suggestion.adaptive-item .planet-icon {
+    @apply text-xl w-8 h-8;
+  }
+
+  .search-suggestion.adaptive-item .planet-info {
+    @apply flex-1 min-w-0;
+  }
+
+  .search-suggestion.adaptive-item .planet-name {
+    @apply text-sm font-medium block truncate;
+  }
+
+  .search-suggestion.adaptive-item .planet-hint {
+    @apply text-xs text-white/60 block truncate;
+  }
+
+  .search-suggestion.adaptive-item .planet-meta {
+    @apply hidden;
+  }
+
+  .search-suggestion.adaptive-item .suggestion-actions {
+    @apply flex-col gap-1;
+  }
+
+  .search-suggestion.adaptive-item .follow-from-search,
+  .search-suggestion.adaptive-item .focus-from-search {
+    @apply px-2 py-1 text-xs min-w-[50px];
+  }
+}
+
+/* Touch optimization for mobile */
+@media (max-width: 767px) and (pointer: coarse) {
+  .search-suggestion.adaptive-item {
+    min-height: 44px; /* iOS HIG minimum touch target */
+  }
+
+  .follow-from-search, .focus-from-search {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .planet-distance-mobile {
+    @apply text-xs text-white/70 font-medium;
+    display: block;
+    margin-top: theme('spacing.1');
+  }
+
+  .type-tag {
+    @apply bg-purple-500/20 border-purple-400/30 text-purple-300;
+  }
 }
 
 /* Custom scrollbar styles */
@@ -192,6 +433,11 @@ body {
 
 .search-suggestion .planet-name {
   @apply font-semibold text-sm mb-0.5 block;
+  /* Ensure text doesn't overflow */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .search-suggestion .planet-hint {
@@ -252,15 +498,22 @@ body {
 }
 
 .all-planets-container {
-  max-height: 24rem;
+  flex: 1;
   overflow-y: auto;
-  overflow-x: visible;
+  overflow-x: hidden;
   padding: theme('spacing.4');
-  width: fit-content;
-  min-width: 100%;
+  width: 100%;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: theme('spacing.4');
+  /* Ensure proper containment */
+  contain: layout;
+  /* Handle content overflow */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  /* Allow to grow and shrink */
+  flex-basis: 0;
 }
 
 /* Custom scrollbar for all planets container */
@@ -279,10 +532,18 @@ body {
 }
 
 .all-planet-item {
-  @apply flex flex-col items-center justify-between p-4 bg-white/5 backdrop-blur-xl border border-white/15 rounded-2xl cursor-pointer transition-all duration-300 relative min-h-[200px] w-44 flex-shrink-0 hover:bg-white/12 hover:border-blue-400/40 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl;
+  @apply flex flex-col items-center justify-between p-4 bg-white/5 backdrop-blur-xl border border-white/15 rounded-2xl cursor-pointer transition-all duration-300 relative min-h-[200px] flex-shrink-0 hover:bg-white/12 hover:border-blue-400/40 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl;
   box-shadow:
     0 4px 20px rgba(0, 0, 0, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  /* Ensure proper containment and text wrapping */
+  contain: layout style;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .all-planet-content {
@@ -302,6 +563,11 @@ body {
 
 .all-planet-name {
   @apply font-bold text-base mb-0.5 block text-white text-center leading-tight;
+  /* Ensure text doesn't overflow */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .all-planet-type {
@@ -367,8 +633,16 @@ kbd {
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .search-dropdown {
-    @apply max-h-96 min-w-[280px] overflow-y-auto overflow-x-visible rounded-[20px];
+  .search-dropdown.adaptive.desktop {
+    width: 90vw;
+    height: 70vh;
+    max-width: 90vw;
+    max-height: 70vh;
+    border-radius: theme('borderRadius.2xl');
+  }
+
+  .search-backdrop.mobile-only {
+    @apply bg-black/70;
   }
 
   .filter-pill {
@@ -411,8 +685,15 @@ kbd {
     @apply w-auto min-w-[60px] px-2.5 py-1.5 text-[11px];
   }
 
-  .all-planets-container {
-    @apply block max-h-72 overflow-y-auto overflow-x-visible p-2 gap-0 w-fit min-w-full;
+  .all-planets-container.adaptive-content {
+    display: block;
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: theme('spacing.2');
+    gap: 0;
+    width: 100%;
+    min-width: 0;
   }
 
   .suggestion-actions {
@@ -421,11 +702,14 @@ kbd {
 }
 
 @media (min-width: 769px) and (max-width: 1200px) {
-  .search-dropdown {
-    @apply max-h-80 min-w-[350px] overflow-visible;
+  .search-dropdown.adaptive.desktop {
+    width: 80vw;
+    height: 75vh;
+    max-width: 80vw;
+    max-height: 75vh;
   }
 
-  .all-planets-container {
+  .all-planets-container.adaptive-content {
     @apply grid-cols-2 gap-3.5 max-h-72 p-3.5;
   }
 
@@ -455,15 +739,14 @@ kbd {
 }
 
 @media (min-width: 1201px) {
-  .search-dropdown {
-    @apply max-h-80 min-w-[400px] left-1/2 -translate-x-1/2 overflow-visible;
+  .search-dropdown.adaptive.desktop {
+    width: 70vw;
+    height: 80vh;
+    max-width: 70vw;
+    max-height: 80vh;
   }
 
-  .search-dropdown.show {
-    @apply -translate-x-1/2;
-  }
-
-  .all-planets-container {
+  .all-planets-container.adaptive-content {
     @apply grid-cols-4 gap-4 max-h-96 p-5 justify-center;
   }
 
@@ -478,31 +761,39 @@ kbd {
 
 /* Desktop hover effects */
 @media (min-width: 768px) {
-  .search-suggestions {
+  .search-suggestions:not(.adaptive-content) {
     @apply grid grid-cols-1 gap-2 p-3 w-fit;
   }
 
-  .search-suggestion {
+  .search-suggestion:not(.adaptive-item) {
     @apply grid grid-cols-[auto_1fr_auto] items-center gap-3 p-3 mb-0;
   }
 
-  .search-suggestion .planet-content {
+  .search-suggestion:not(.adaptive-item) .planet-content {
     @apply grid grid-cols-[auto_1fr] items-center gap-3;
   }
 
-  .all-planets-container {
-    @apply grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 max-h-96 overflow-y-auto scroll-smooth;
+  .all-planets-container:not(.adaptive-content) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: theme('spacing.4');
+    max-height: 24rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    /* Ensure proper containment */
+    contain: layout;
   }
 
-  .all-planets-container::-webkit-scrollbar {
+  .all-planets-container:not(.adaptive-content)::-webkit-scrollbar {
     @apply w-2 h-2;
   }
 
-  .all-planets-container::-webkit-scrollbar-track {
+  .all-planets-container:not(.adaptive-content)::-webkit-scrollbar-track {
     @apply bg-white/5 rounded;
   }
 
-  .all-planets-container::-webkit-scrollbar-thumb {
+  .all-planets-container:not(.adaptive-content)::-webkit-scrollbar-thumb {
     @apply bg-white/30 rounded border border-white/10 hover:bg-white/40;
   }
 

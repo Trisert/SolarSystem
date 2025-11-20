@@ -1,0 +1,252 @@
+.followButtonContainer {
+  width: 100%;
+}
+
+.followButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.followButton.follow {
+  background: #4CAF50;
+  color: white;
+}
+
+.followButton.follow:hover {
+  background: #45a049;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+.followButton.following {
+  background: #f44336;
+  color: white;
+}
+
+.followButton.following:hover {
+  background: #d32f2f;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+}
+
+.followButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.followIcon {
+  font-size: 18px;
+  transition: transform 0.3s ease;
+}
+
+.followButton:hover .followIcon {
+  transform: scale(1.1);
+}
+
+.followText {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.keyboardHint {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.followStatusIndicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  background: #ffebee;
+  border: 1px solid #ffcdd2;
+  border-radius: 20px;
+  animation: fadeIn 0.3s ease;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  background: #4CAF50;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.statusText {
+  font-size: 12px;
+  font-weight: 600;
+  color: #c62828;
+}
+
+.followInstructions {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.instructionText {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: #666;
+}
+
+.instructionMethods {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.method {
+  font-size: 11px;
+  color: #555;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.method kbd {
+  background: #e0e0e0;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 2px 4px;
+  font-family: monospace;
+  font-size: 10px;
+}
+
+.methodSeparator {
+  color: #999;
+  font-size: 12px;
+}
+
+.keyboardShortcut {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.keyboardShortcut kbd {
+  background: #e0e0e0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-family: monospace;
+  font-size: 11px;
+  color: #333;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .followButton {
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+
+  .followIcon {
+    font-size: 16px;
+  }
+
+  .followText {
+    font-size: 13px;
+  }
+
+  .keyboardHint {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+
+  .followInstructions {
+    padding: 10px;
+  }
+
+  .instructionText {
+    font-size: 11px;
+  }
+
+  .method {
+    font-size: 10px;
+  }
+
+  .method kbd {
+    font-size: 9px;
+  }
+}
+
+/* Focus styles */
+.followButton:focus-visible {
+  outline: 2px solid #4CAF50;
+  outline-offset: 2px;
+}
+
+/* Loading state */
+.followButton.loading {
+  position: relative;
+  color: transparent;
+}
+
+.followButton.loading::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  top: 50%;
+  left: 50%;
+  margin-left: -8px;
+  margin-top: -8px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

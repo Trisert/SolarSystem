@@ -1,0 +1,300 @@
+.toggleControls {
+  width: 100%;
+}
+
+.sectionTitle {
+  margin: 0 0 16px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.toggleList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.toggleItem {
+  position: relative;
+}
+
+.toggleLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.toggleLabel:hover {
+  background: #f0f0f0;
+  border-color: #ccc;
+}
+
+.toggleContent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.toggleIcon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.toggleText {
+  flex: 1;
+}
+
+.toggleLabelText {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2px;
+}
+
+.toggleDescription {
+  display: block;
+  font-size: 11px;
+  color: #666;
+  line-height: 1.3;
+}
+
+.switchContainer {
+  position: relative;
+  width: 44px;
+  height: 24px;
+}
+
+.toggleInput {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switchSlider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: all 0.3s ease;
+  border-radius: 24px;
+}
+
+.switchSlider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: all 0.3s ease;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.toggleInput:checked + .switchSlider {
+  background-color: #4CAF50;
+}
+
+.toggleInput:checked + .switchSlider:before {
+  transform: translateX(20px);
+}
+
+.switchKnob {
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: all 0.3s ease;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.toggleInput:checked ~ .switchKnob {
+  transform: translateX(20px);
+}
+
+.animationControl {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.animationButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 8px;
+}
+
+.animationButton.playing {
+  background: #f44336;
+  color: white;
+}
+
+.animationButton.playing:hover {
+  background: #d32f2f;
+}
+
+.animationButton.paused {
+  background: #4CAF50;
+  color: white;
+}
+
+.animationButton.paused:hover {
+  background: #45a049;
+}
+
+.animationButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.animationIcon {
+  font-size: 16px;
+}
+
+.animationText {
+  font-size: 14px;
+}
+
+.animationDescription {
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+  font-style: italic;
+}
+
+.quickActions {
+  margin-top: 16px;
+}
+
+.quickActionsTitle {
+  margin: 0 0 12px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.quickActionsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.quickActionButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  color: #666;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.quickActionButton:hover {
+  background: #f5f5f5;
+  border-color: #4CAF50;
+  color: #4CAF50;
+}
+
+.quickActionButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.quickActionIcon {
+  font-size: 16px;
+}
+
+.quickActionText {
+  font-size: 10px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .toggleLabel {
+    padding: 10px 12px;
+  }
+
+  .toggleLabelText {
+    font-size: 12px;
+  }
+
+  .toggleDescription {
+    font-size: 10px;
+  }
+
+  .quickActionsGrid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .quickActionButton {
+    padding: 8px 4px;
+  }
+
+  .quickActionIcon {
+    font-size: 14px;
+  }
+
+  .quickActionText {
+    font-size: 9px;
+  }
+}
+
+/* Focus styles */
+.toggleInput:focus + .switchSlider,
+.toggleInput:focus ~ .switchKnob {
+  outline: 2px solid #4CAF50;
+  outline-offset: 2px;
+}
+
+.quickActionButton:focus-visible {
+  outline: 2px solid #4CAF50;
+  outline-offset: 1px;
+}
+
+.animationButton:focus-visible {
+  outline: 2px solid #4CAF50;
+  outline-offset: 2px;
+}

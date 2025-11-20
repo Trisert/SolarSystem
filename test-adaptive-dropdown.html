@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaptive Dropdown Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #000;
+            color: white;
+        }
+
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .search-test {
+            margin: 20px 0;
+        }
+
+        #planet-search {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+        }
+
+        #planet-search::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        #planet-search:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        .viewport-info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: monospace;
+            z-index: 1000;
+        }
+
+        .mode-indicator {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        .mode-indicator.mobile {
+            background: #e74c3c;
+        }
+
+        .mode-indicator.desktop {
+            background: #27ae60;
+        }
+
+        button {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #357abd;
+        }
+
+        .test-results {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="viewport-info">
+        <div>Viewport: <span id="viewport-size"></span></div>
+        <div>Mode: <span id="current-mode" class="mode-indicator"></span></div>
+    </div>
+
+    <div class="test-container">
+        <h1>Adaptive Dropdown Test</h1>
+
+        <div class="search-test">
+            <label for="planet-search">Search Planets:</label>
+            <input type="text" id="planet-search" placeholder="Type to test adaptive positioning...">
+        </div>
+
+        <div>
+            <button onclick="testAdaptiveClasses()">Test Adaptive Classes</button>
+            <button onclick="simulateMobile()">Simulate Mobile (< 768px)</button>
+            <button onclick="simulateDesktop()">Simulate Desktop (≥ 768px)</button>
+            <button onclick="testPositionCalculation()">Test Position Calculation</button>
+        </div>
+
+        <div class="test-results" id="test-results">
+            <h3>Test Results:</h3>
+            <div id="results-content">Click the test buttons above...</div>
+        </div>
+    </div>
+
+    <script>
+        // Mock the adaptive positioning logic
+        function calculateOptimalPosition() {
+            const viewportWidth = window.innerWidth;
+            const searchInput = document.getElementById('planet-search');
+            const searchRect = searchInput.getBoundingClientRect();
+            const viewportHeight = window.innerHeight;
+            const isMobile = viewportWidth < 768;
+
+            if (isMobile) {
+                const availableHeightBelow = viewportHeight - searchRect.bottom - 20;
+                const availableHeightAbove = searchRect.top - 20;
+
+                let top, maxHeight;
+
+                if (availableHeightBelow >= 200) {
+                    top = searchRect.bottom + 8;
+                    maxHeight = Math.min(availableHeightBelow, viewportHeight * 0.6);
+                } else if (availableHeightAbove >= 200) {
+                    top = searchRect.top - 8;
+                    maxHeight = Math.min(availableHeightAbove, viewportHeight * 0.6);
+                } else {
+                    top = searchRect.bottom + 8;
+                    maxHeight = Math.max(availableHeightBelow, 200);
+                }
+
+                return {
+                    position: 'anchored',
+                    left: Math.max(16, searchRect.left),
+                    top: top,
+                    width: Math.min(searchRect.width, viewportWidth - 32),
+                    maxWidth: viewportWidth - 32,
+                    maxHeight: maxHeight,
+                    mode: 'mobile'
+                };
+            } else {
+                return {
+                    position: 'centered',
+                    left: '50%',
+                    top: '50%',
+                    width: '90vw',
+                    maxWidth: '70vw',
+                    height: '70vh',
+                    maxHeight: '80vh',
+                    mode: 'desktop'
+                };
+            }
+        }
+
+        function updateViewportInfo() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const isMobile = width < 768;
+
+            document.getElementById('viewport-size').textContent = `${width}x${height}`;
+            const modeElement = document.getElementById('current-mode');
+            modeElement.textContent = isMobile ? 'MOBILE' : 'DESKTOP';
+            modeElement.className = `mode-indicator ${isMobile ? 'mobile' : 'desktop'}`;
+        }
+
+        function testAdaptiveClasses() {
+            const viewportWidth = window.innerWidth;
+            const isMobile = viewportWidth < 768;
+
+            const results = `
+                <strong>Adaptive Classes Test:</strong><br>
+                Viewport Width: ${viewportWidth}px<br>
+                Mode: ${isMobile ? 'Mobile' : 'Desktop'}<br>
+                CSS Classes that should be applied:<br>
+                • search-dropdown: adaptive ${isMobile ? 'mobile' : 'desktop'}<br>
+                • search-backdrop: mobile-only ${!isMobile ? 'show-desktop' : ''}<br>
+                • search-suggestions: adaptive-content<br>
+                • all-planets-container: adaptive-content<br>
+                • search-suggestion: adaptive-item
+            `;
+
+            document.getElementById('results-content').innerHTML = results;
+        }
+
+        function simulateMobile() {
+            // This would normally be handled by the actual implementation
+            // For testing, we'll show what would happen
+            const results = `
+                <strong>Mobile Simulation:</strong><br>
+                • Dropdown anchored to search input<br>
+                • No backdrop overlay<br>
+                • Single column layout<br>
+                • Touch-optimized targets (44px minimum)<br>
+                • Swipe to dismiss enabled<br>
+                • Simplified content: Icon + Name + Distance + Actions
+            `;
+
+            document.getElementById('results-content').innerHTML = results;
+        }
+
+        function simulateDesktop() {
+            const results = `
+                <strong>Desktop Simulation:</strong><br>
+                • Centered modal with backdrop<br>
+                • Multi-column grid layout<br>
+                • Full content with tags and metadata<br>
+                • Hover effects and animations<br>
+                • Keyboard navigation optimized<br>
+                • Click outside to close behavior
+            `;
+
+            document.getElementById('results-content').innerHTML = results;
+        }
+
+        function testPositionCalculation() {
+            const position = calculateOptimalPosition();
+            const searchInput = document.getElementById('planet-search');
+            const searchRect = searchInput.getBoundingClientRect();
+
+            const results = `
+                <strong>Position Calculation Test:</strong><br>
+                Mode: ${position.mode}<br>
+                Position: ${position.position}<br>
+                Search Input Rect: ${JSON.stringify(searchRect)}<br>
+                Calculated Position:<br>
+                <pre>${JSON.stringify(position, null, 2)}</pre>
+            `;
+
+            document.getElementById('results-content').innerHTML = results;
+        }
+
+        // Initialize
+        updateViewportInfo();
+        window.addEventListener('resize', updateViewportInfo);
+
+        // Test search input focus
+        document.getElementById('planet-search').addEventListener('focus', function() {
+            console.log('Search focused - would trigger adaptive positioning');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+.resetButtonContainer {
+  width: 100%;
+}
+
+.resetButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.resetButtonPrimary {
+  background: #2196F3;
+  color: white;
+}
+
+.resetButtonPrimary:hover {
+  background: #1976D2;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+}
+
+.resetButtonSecondary {
+  background: transparent;
+  color: #666;
+  border: 1px solid #ddd;
+}
+
+.resetButtonSecondary:hover {
+  background: #f5f5f5;
+  border-color: #999;
+  color: #333;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.resetButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.resetIcon {
+  font-size: 16px;
+  transition: transform 0.3s ease;
+}
+
+.resetButton:hover .resetIcon {
+  transform: rotate(180deg);
+}
+
+.resetText {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.keyboardHint {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #666;
+  font-style: italic;
+}
+
+.keyboardHint kbd {
+  background: #e0e0e0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-family: monospace;
+  font-size: 11px;
+  color: #333;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .resetButton {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .resetIcon {
+    font-size: 14px;
+  }
+
+  .resetText {
+    font-size: 13px;
+  }
+
+  .keyboardHint {
+    font-size: 10px;
+  }
+
+  .keyboardHint kbd {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+}
+
+/* Focus styles */
+.resetButton:focus-visible {
+  outline: 2px solid #2196F3;
+  outline-offset: 2px;
+}
+
+/* Ripple effect */
+.resetButton::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.resetButton:active::after {
+  width: 300px;
+  height: 300px;
+}

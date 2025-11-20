@@ -1,0 +1,186 @@
+.controlsPanel {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 320px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  z-index: 1000;
+}
+
+.panelTitle {
+  margin: 0 0 20px 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  text-align: center;
+  border-bottom: 2px solid #4CAF50;
+  padding-bottom: 10px;
+}
+
+.controlSection {
+  margin-bottom: 24px;
+}
+
+.sectionTitle {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.followStatus {
+  margin-bottom: 16px;
+}
+
+.followIndicator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.followIndicator.active {
+  background: #e8f5e8;
+  border-color: #4CAF50;
+  color: #2e7d32;
+}
+
+.followText {
+  font-weight: 500;
+}
+
+.keyboardHint {
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.instructions,
+.keyboardShortcuts {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.instructions h4,
+.keyboardShortcuts h4 {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+.instructions ul,
+.keyboardShortcuts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.instructions li,
+.keyboardShortcuts li {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.instructions li::before {
+  content: '•';
+  color: #4CAF50;
+  font-weight: bold;
+}
+
+.keyboardShortcuts kbd {
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 2px 4px;
+  font-family: monospace;
+  font-size: 11px;
+  color: #333;
+}
+
+.performanceStats {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 12px;
+}
+
+.performanceStats h4 {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+.performanceStats ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.performanceStats li {
+  margin-bottom: 4px;
+  color: #666;
+  font-family: monospace;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .controlsPanel {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 50vh;
+    border-radius: 20px 20px 0 0;
+    padding: 16px;
+  }
+
+  .panelTitle {
+    font-size: 18px;
+  }
+
+  .controlSection {
+    margin-bottom: 16px;
+  }
+}
+
+/* Scrollbar styling */
+.controlsPanel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.controlsPanel::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.controlsPanel::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.controlsPanel::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}

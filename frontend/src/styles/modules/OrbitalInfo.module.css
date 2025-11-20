@@ -1,0 +1,167 @@
+.orbitalInfo {
+  margin-bottom: 24px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.orbitalTitle {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 8px;
+}
+
+.orbitalGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.orbitalItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.orbitalHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.orbitalIcon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.orbitalLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  line-height: 1.2;
+}
+
+.orbitalValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 2px;
+  word-break: break-word;
+}
+
+.orbitalDescription {
+  font-size: 10px;
+  color: #777;
+  line-height: 1.3;
+  font-style: italic;
+}
+
+.compositionSection {
+  margin-bottom: 16px;
+}
+
+.compositionTitle {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.compositionList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compositionItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.compositionBullet {
+  color: #4CAF50;
+  font-weight: bold;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.componentText {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.3;
+}
+
+.specialNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  background: #e8f5e8;
+  border: 1px solid #c8e6c9;
+  border-radius: 6px;
+}
+
+.noteIcon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.noteText {
+  font-size: 12px;
+  color: #2e7d32;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .orbitalGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .orbitalItem,
+  .compositionItem {
+    padding: 10px;
+  }
+
+  .orbitalIcon,
+  .noteIcon {
+    font-size: 14px;
+  }
+
+  .orbitalLabel,
+  .compositionTitle {
+    font-size: 11px;
+  }
+
+  .orbitalValue {
+    font-size: 13px;
+  }
+
+  .orbitalDescription,
+  .componentText,
+  .noteText {
+    font-size: 11px;
+  }
+}
