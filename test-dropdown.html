@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dropdown Positioning Test</title>
+    <style>
+        /* Simulate the existing styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            color: white;
+            padding: 20px;
+        }
+
+        .search-container {
+            position: relative;
+            width: 300px;
+            margin: 50px auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            margin-top: 4px;
+            max-width: min(90vw, 500px);
+            min-width: min(80vw, 280px);
+            width: auto;
+            max-height: 500px;
+            overflow: hidden;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-8px) scale(0.98);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            visibility: hidden;
+            contain: layout style paint;
+            overflow-x: hidden;
+        }
+
+        .search-dropdown.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            visibility: visible;
+        }
+
+        .search-suggestions {
+            max-height: 20rem;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 8px;
+            width: 100%;
+            min-width: 0;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            contain: layout;
+        }
+
+        .search-suggestion {
+            display: flex;
+            align-items: center;
+            justify-between;
+            padding: 12px;
+            color: white;
+            cursor-pointer;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.2s;
+        }
+
+        .search-suggestion:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .suggestion-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .planet-icon {
+            font-size: 20px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .planet-name {
+            font-weight: 600;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+        }
+
+        .planet-hint {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Test info */
+        .test-info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            max-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-info">
+        <strong>Test Instructions:</strong><br>
+        1. Click in the search box<br>
+        2. Dropdown should stay within viewport<br>
+        3. Resize window to test responsiveness<br>
+        4. Test on different screen sizes
+    </div>
+
+    <div class="search-container">
+        <input type="text" class="search-input" id="test-search" placeholder="Search planets...">
+        <div class="search-dropdown" id="test-dropdown">
+            <div class="search-suggestions">
+                <div class="search-suggestion">
+                    <div class="suggestion-main">
+                        <div class="planet-icon">☿️</div>
+                        <div>
+                            <div class="planet-name">Mercury</div>
+                            <div class="planet-hint">Closest planet to the Sun</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-suggestion">
+                    <div class="suggestion-main">
+                        <div class="planet-icon">♀️</div>
+                        <div>
+                            <div class="planet-name">Venus</div>
+                            <div class="planet-hint">Hottest planet in our solar system</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-suggestion">
+                    <div class="suggestion-main">
+                        <div class="planet-icon">🌍</div>
+                        <div>
+                            <div class="planet-name">Earth</div>
+                            <div class="planet-hint">Our home planet with life</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-suggestion">
+                    <div class="suggestion-main">
+                        <div class="planet-icon">🔴</div>
+                        <div>
+                            <div class="planet-name">Mars</div>
+                            <div class="planet-hint">The Red Planet with polar ice caps</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-suggestion">
+                    <div class="suggestion-main">
+                        <div class="planet-icon">🟠</div>
+                        <div>
+                            <div class="planet-name">Jupiter</div>
+                            <div class="planet-hint">Largest planet with the Great Red Spot</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-suggestion">
+                    <div class="suggestion-main">
+                        <div class="planet-icon">🪐</div>
+                        <div>
+                            <div class="planet-name">Saturn</div>
+                            <div class="planet-hint">Famous for its spectacular ring system</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TestDropdownPositioner {
+            constructor() {
+                this.searchInput = document.getElementById('test-search');
+                this.searchDropdown = document.getElementById('test-dropdown');
+                this.isSearchVisible = false;
+                this.lastViewportCheck = 0;
+
+                this.init();
+            }
+
+            init() {
+                this.searchInput.addEventListener('focus', () => {
+                    this.showDropdown();
+                });
+
+                this.searchInput.addEventListener('blur', () => {
+                    setTimeout(() => this.hideDropdown(), 150);
+                });
+
+                window.addEventListener('resize', () => {
+                    if (this.isSearchVisible) {
+                        setTimeout(() => this.adjustDropdownPosition(), 100);
+                    }
+                });
+
+                window.addEventListener('scroll', () => {
+                    if (this.isSearchVisible) {
+                        this.adjustDropdownPosition();
+                    }
+                }, { passive: true });
+            }
+
+            adjustDropdownPosition() {
+                if (!this.searchDropdown || !this.searchInput) return;
+
+                const now = performance.now();
+                if (now - this.lastViewportCheck < 16) {
+                    return;
+                }
+                this.lastViewportCheck = now;
+
+                requestAnimationFrame(() => {
+                    const inputRect = this.searchInput.getBoundingClientRect();
+                    const viewport = {
+                        width: window.innerWidth,
+                        height: window.innerHeight
+                    };
+
+                    const position = this.calculateOptimalPosition(inputRect, viewport);
+                    this.applyDropdownPosition(position);
+                });
+            }
+
+            calculateOptimalPosition(inputRect, viewport) {
+                const position = {
+                    left: inputRect.left,
+                    top: inputRect.bottom + 4,
+                    width: 'auto',
+                    maxHeight: viewport.height * 0.8
+                };
+
+                const margin = 10;
+                const gap = 4;
+
+                const spaceBelow = Math.max(0, viewport.height - inputRect.bottom - margin);
+                const spaceAbove = Math.max(0, inputRect.top - margin);
+
+                const preferredHeight = Math.min(500, viewport.height * 0.6);
+                let shouldGoAbove = false;
+
+                if (spaceBelow < preferredHeight && spaceAbove > spaceBelow) {
+                    shouldGoAbove = true;
+                }
+
+                if (shouldGoAbove) {
+                    position.top = Math.max(margin, inputRect.top - preferredHeight - gap);
+                    position.maxHeight = Math.min(preferredHeight, spaceAbove - gap);
+                } else {
+                    position.top = inputRect.bottom + gap;
+                    position.maxHeight = Math.min(preferredHeight, spaceBelow - gap);
+                }
+
+                if (position.maxHeight < 100) {
+                    position.maxHeight = Math.min(200, viewport.height - inputRect.height - margin * 2);
+                    if (spaceAbove > spaceBelow) {
+                        position.top = margin;
+                    } else {
+                        position.top = inputRect.bottom + gap;
+                    }
+                }
+
+                const preferredWidth = Math.min(500, viewport.width * 0.9);
+                position.left = inputRect.left;
+
+                if (position.left + preferredWidth > viewport.width - margin) {
+                    position.left = Math.max(margin, viewport.width - preferredWidth - margin);
+                }
+
+                if (position.left < margin) {
+                    position.left = margin;
+                }
+
+                const maxWidth = viewport.width - position.left - margin;
+                position.width = Math.min(preferredWidth, maxWidth);
+                position.width = Math.max(280, position.width);
+
+                return position;
+            }
+
+            applyDropdownPosition(position) {
+                const currentStyles = this.searchDropdown.style;
+                const newLeft = `${position.left}px`;
+                const newTop = `${position.top}px`;
+                const newWidth = `${position.width}px`;
+                const newMaxHeight = `${position.maxHeight}px`;
+
+                if (currentStyles.position !== 'fixed') {
+                    currentStyles.position = 'fixed';
+                    currentStyles.transform = 'none';
+                    currentStyles.right = 'auto';
+                    currentStyles.bottom = 'auto';
+                    currentStyles.zIndex = '1000';
+                }
+
+                if (currentStyles.left !== newLeft) currentStyles.left = newLeft;
+                if (currentStyles.top !== newTop) currentStyles.top = newTop;
+                if (currentStyles.width !== newWidth) currentStyles.width = newWidth;
+                if (currentStyles.maxHeight !== newMaxHeight) currentStyles.maxHeight = newMaxHeight;
+            }
+
+            showDropdown() {
+                this.searchDropdown.style.display = 'block';
+
+                requestAnimationFrame(() => {
+                    this.adjustDropdownPosition();
+
+                    requestAnimationFrame(() => {
+                        this.searchDropdown.classList.add('show');
+                    });
+                });
+
+                this.isSearchVisible = true;
+            }
+
+            hideDropdown() {
+                this.searchDropdown.classList.remove('show');
+                this.isSearchVisible = false;
+
+                setTimeout(() => {
+                    this.searchDropdown.style.display = 'none';
+                }, 300);
+            }
+        }
+
+        // Initialize the test
+        new TestDropdownPositioner();
+    </script>
+</body>
+</html>

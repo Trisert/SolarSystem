@@ -1,0 +1,179 @@
+/* Main App Layout Styles */
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-black);
+  font-family: var(--font-sans);
+}
+
+.canvasContainer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.solarCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.uiOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-fixed);
+  pointer-events: none;
+}
+
+.uiOverlay > * {
+  pointer-events: auto;
+}
+
+/* Panel Base Styles */
+.panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-2xl);
+  color: var(--color-white);
+  position: absolute;
+}
+
+.panel h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--color-white);
+  margin-bottom: var(--space-4);
+}
+
+.panel p {
+  font-size: var(--text-sm);
+  color: var(--color-gray-200);
+  margin-bottom: var(--space-2);
+  line-height: var(--leading-normal);
+}
+
+.panel strong {
+  color: var(--color-white);
+  font-weight: var(--font-semibold);
+}
+
+/* Controls Panel */
+.controlsPanel {
+  top: var(--space-5);
+  left: var(--space-5);
+  width: var(--panel-width);
+  max-height: calc(100vh - var(--space-10));
+  overflow-y: auto;
+}
+
+/* Info Panel */
+.infoPanel {
+  top: var(--space-5);
+  right: var(--space-5);
+  width: var(--info-panel-width);
+  transition: opacity var(--transition-normal) ease;
+}
+
+.infoPanel.hidden {
+  display: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .controlsPanel {
+    width: var(--panel-width-mobile);
+    left: var(--space-3);
+    top: var(--space-3);
+    right: var(--space-3);
+  }
+
+  .infoPanel {
+    width: var(--info-panel-width-mobile);
+    right: var(--space-3);
+    top: auto;
+    bottom: var(--space-3);
+  }
+}
+
+/* Utility Classes */
+.hidden {
+  display: none !important;
+}
+
+.opacity0 {
+  opacity: 0 !important;
+}
+
+/* Global Animations */
+@keyframes widgetEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes followPulse {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Notification System */
+.notification {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 24px;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  z-index: 10000;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  max-width: 90vw;
+  text-align: center;
+}
+
+@keyframes notificationFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes notificationFadeOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+}

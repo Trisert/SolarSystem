@@ -1,0 +1,495 @@
+/* Responsive Breakpoint System and Utilities */
+
+/* Custom Media Queries for Consistency */
+:root {
+  /* Breakpoint values for media() function support */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+/* Container Classes */
+.container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .container {
+    max-width: var(--container-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: var(--container-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    max-width: var(--container-lg);
+  }
+}
+
+@media (min-width: 1280px) {
+  .container {
+    max-width: var(--container-xl);
+  }
+}
+
+@media (min-width: 1536px) {
+  .container {
+    max-width: var(--container-2xl);
+  }
+}
+
+/* Responsive Display Utilities */
+.hideOnMobile {
+  display: block;
+}
+
+.showOnMobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .hideOnMobile {
+    display: none !important;
+  }
+
+  .showOnMobile {
+    display: block !important;
+  }
+}
+
+.hideOnDesktop {
+  display: none;
+}
+
+.showOnDesktop {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .hideOnDesktop {
+    display: block !important;
+  }
+
+  .showOnDesktop {
+    display: none !important;
+  }
+}
+
+/* Responsive Flexbox */
+.flexColMobile {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .flexColMobile {
+    flex-direction: row;
+  }
+}
+
+.flexRowMobile {
+  display: flex;
+  flex-direction: row;
+}
+
+@media (max-width: 767px) {
+  .flexRowMobile {
+    flex-direction: column;
+  }
+}
+
+/* Responsive Grid */
+.gridMobile1 {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .gridMobile1 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .gridMobile1 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .gridMobile1 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Responsive Spacing */
+.paddingMobile {
+  padding: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .paddingMobile {
+    padding: var(--space-6);
+  }
+}
+
+.paddingLargeMobile {
+  padding: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .paddingLargeMobile {
+    padding: var(--space-8);
+  }
+}
+
+.marginMobile {
+  margin: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .marginMobile {
+    margin: var(--space-6);
+  }
+}
+
+/* Responsive Text Sizes */
+.textMobile {
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 768px) {
+  .textMobile {
+    font-size: var(--text-base);
+  }
+}
+
+.textLargeMobile {
+  font-size: var(--text-base);
+}
+
+@media (min-width: 768px) {
+  .textLargeMobile {
+    font-size: var(--text-lg);
+  }
+}
+
+.textXlMobile {
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 768px) {
+  .textXlMobile {
+    font-size: var(--text-xl);
+  }
+}
+
+/* Panel Responsive System */
+.panelResponsive {
+  width: var(--panel-width-mobile);
+}
+
+@media (min-width: 768px) {
+  .panelResponsive {
+    width: var(--panel-width);
+  }
+}
+
+.infoPanelResponsive {
+  width: var(--info-panel-width-mobile);
+}
+
+@media (min-width: 768px) {
+  .infoPanelResponsive {
+    width: var(--info-panel-width);
+  }
+}
+
+/* Search Dropdown Responsive */
+.searchDropdownResponsive {
+  width: calc(100vw - var(--space-6));
+  height: var(--search-dropdown-height-mobile);
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  transform: translateY(-8px) scale(0.98);
+}
+
+@media (min-width: 768px) {
+  .searchDropdownResponsive {
+    width: var(--search-dropdown-max-width);
+    height: var(--search-dropdown-height);
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Touch-Optimized Sizing */
+.touchTarget {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@media (pointer: fine) {
+  .touchTarget {
+    min-height: auto;
+    min-width: auto;
+  }
+}
+
+/* Responsive Stacking */
+.stackMobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .stackMobile {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+
+.stackHorizontalMobile {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+@media (max-width: 767px) {
+  .stackHorizontalMobile {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+}
+
+/* Responsive Width Utilities */
+.wFullMobile {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .wFullMobile {
+    width: auto;
+  }
+}
+
+.wAutoMobile {
+  width: auto;
+}
+
+@media (max-width: 767px) {
+  .wAutoMobile {
+    width: 100%;
+  }
+}
+
+/* Aspect Ratio Utilities */
+.aspectSquare {
+  aspect-ratio: 1 / 1;
+}
+
+.aspectVideo {
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 767px) {
+  .aspectVideo {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Position Responsive */
+.relativeMobile {
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .relativeMobile {
+    position: absolute;
+  }
+}
+
+.absoluteMobile {
+  position: absolute;
+}
+
+@media (max-width: 767px) {
+  .absoluteMobile {
+    position: relative;
+  }
+}
+
+/* Z-Index Responsive */
+.zMobile {
+  z-index: var(--z-fixed);
+}
+
+@media (min-width: 768px) {
+  .zMobile {
+    z-index: var(--z-dropdown);
+  }
+}
+
+/* Scroll Behavior */
+.scrollSnapMobile {
+  scroll-snap-type: x mandatory;
+}
+
+.scrollSnapMobile > * {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+  .scrollSnapMobile {
+    scroll-snap-type: none;
+  }
+
+  .scrollSnapMobile > * {
+    scroll-snap-align: unset;
+  }
+}
+
+/* Column Span Utilities */
+.colSpan1Mobile {
+  grid-column: span 1;
+}
+
+@media (min-width: 768px) {
+  .colSpan1Mobile {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .colSpan1Mobile {
+    grid-column: span 3;
+  }
+}
+
+/* Responsive Animation Delays */
+@media (prefers-reduced-motion: no-preference) {
+  .staggerChildren > *:nth-child(1) { animation-delay: 0.05s; }
+  .staggerChildren > *:nth-child(2) { animation-delay: 0.1s; }
+  .staggerChildren > *:nth-child(3) { animation-delay: 0.15s; }
+  .staggerChildren > *:nth-child(4) { animation-delay: 0.2s; }
+  .staggerChildren > *:nth-child(5) { animation-delay: 0.25s; }
+  .staggerChildren > *:nth-child(6) { animation-delay: 0.3s; }
+  .staggerChildren > *:nth-child(7) { animation-delay: 0.35s; }
+  .staggerChildren > *:nth-child(8) { animation-delay: 0.4s; }
+  .staggerChildren > *:nth-child(9) { animation-delay: 0.45s; }
+}
+
+/* Responsive Grid for Search Results */
+.searchGridMobile {
+  display: block;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .searchGridMobile {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+@media (min-width: 1024px) {
+  .searchGridMobile {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 1280px) {
+  .searchGridMobile {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Responsive Button Groups */
+.buttonGroupMobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .buttonGroupMobile {
+    flex-direction: row;
+    gap: var(--space-3);
+  }
+}
+
+.buttonGroupMobile > * {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .buttonGroupMobile > * {
+    width: auto;
+    flex: 1;
+  }
+}
+
+/* Responsive Max Heights */
+.maxHeightMobile {
+  max-height: 60vh;
+}
+
+@media (min-width: 768px) {
+  .maxHeightMobile {
+    max-height: 80vh;
+  }
+}
+
+.maxHeightSmallMobile {
+  max-height: 40vh;
+}
+
+@media (min-width: 768px) {
+  .maxHeightSmallMobile {
+    max-height: 50vh;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .hideOnPrint {
+    display: none !important;
+  }
+
+  .showOnPrint {
+    display: block !important;
+  }
+
+  * {
+    color: black !important;
+    background: white !important;
+  }
+
+  .canvasContainer {
+    display: none;
+  }
+
+  .uiOverlay {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+}

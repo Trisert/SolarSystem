@@ -1,0 +1,313 @@
+/* Control Panel and Form Controls */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--space-4);
+}
+
+.controlGroup:last-child {
+  margin-bottom: 0;
+}
+
+.label {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-gray-300);
+  margin-bottom: var(--space-2);
+  cursor: pointer;
+  font-weight: var(--font-medium);
+  line-height: var(--leading-tight);
+}
+
+.labelText {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.keyboardHint {
+  font-size: var(--text-xs);
+  opacity: 0.7;
+  margin-left: var(--space-1);
+  color: var(--color-gray-400);
+}
+
+/* Range Slider */
+.rangeInput {
+  width: 100%;
+  height: 4px;
+  background: var(--glass-bg-light);
+  border-radius: var(--radius-sm);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.rangeInput::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  margin-top: -6px;
+  transition: background var(--transition-fast);
+}
+
+.rangeInput::-webkit-slider-thumb:hover {
+  background: var(--color-primary-hover);
+}
+
+.rangeInput::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  border: none;
+  transition: background var(--transition-fast);
+}
+
+.rangeInput::-moz-range-thumb:hover {
+  background: var(--color-primary-hover);
+}
+
+.valueDisplay {
+  font-size: var(--text-xs);
+  color: var(--color-gray-400);
+  margin-left: var(--space-2);
+  font-weight: var(--font-medium);
+}
+
+/* Checkbox */
+.checkbox {
+  margin-right: var(--space-2);
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* Buttons */
+.button {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+  transition: all var(--transition-normal) ease;
+  margin-bottom: var(--space-2);
+  position: relative;
+  overflow: hidden;
+}
+
+.button:last-child {
+  margin-bottom: 0;
+}
+
+.primaryButton {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.primaryButton:hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.primaryButton:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-md);
+}
+
+.secondaryButton {
+  background: var(--glass-bg-light);
+  color: var(--color-white);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+}
+
+.secondaryButton:hover {
+  background: var(--glass-bg);
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Follow Status */
+.followStatus {
+  margin-bottom: var(--space-4);
+  display: none;
+}
+
+.followStatus.active {
+  display: block;
+}
+
+.followIndicator {
+  padding: var(--space-2) var(--space-3);
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  color: var(--color-success);
+  animation: followPulse 2s infinite;
+}
+
+.followIndicator.active {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.2);
+  color: var(--color-primary);
+}
+
+.followIndicator strong {
+  color: inherit;
+  font-weight: var(--font-semibold);
+}
+
+/* Special Follow Button */
+.followButton {
+  background: linear-gradient(135deg, var(--color-secondary), #7c3aed);
+  color: var(--color-white);
+}
+
+.followButton:hover {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+}
+
+.followButton.following {
+  background: linear-gradient(135deg, var(--color-success), #16a34a);
+}
+
+.followButton.following:hover {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+}
+
+/* Instructions */
+.instructions {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.6);
+  line-height: var(--leading-relaxed);
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  background: var(--glass-bg-light);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-light);
+}
+
+.instructions strong {
+  color: var(--color-white);
+}
+
+/* Button Group */
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.buttonGroupHorizontal {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-2);
+}
+
+.buttonGroupHorizontal .button {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+/* Toggle Switch */
+.toggle {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.toggleInput {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggleSlider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--glass-bg-light);
+  border: 1px solid var(--glass-border);
+  transition: var(--transition-normal);
+  border-radius: var(--radius-full);
+}
+
+.toggleSlider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 2px;
+  background: var(--color-white);
+  transition: var(--transition-normal);
+  border-radius: var(--radius-full);
+}
+
+.toggleInput:checked + .toggleSlider {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.toggleInput:checked + .toggleSlider:before {
+  transform: translateX(20px);
+}
+
+/* Responsive Controls */
+@media (max-width: 768px) {
+  .controlGroup {
+    margin-bottom: var(--space-3);
+  }
+
+  .button {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .label {
+    font-size: var(--text-xs);
+  }
+
+  .buttonGroupHorizontal {
+    flex-direction: column;
+  }
+
+  .buttonGroupHorizontal .button {
+    margin-bottom: var(--space-2);
+  }
+
+  .buttonGroupHorizontal .button:last-child {
+    margin-bottom: 0;
+  }
+}

@@ -1,13 +1,14 @@
-/* Import Tailwind CSS */
-@import "tailwindcss";
+/* Import our new design system and component styles */
+@import "./styles/main-new.css";
 
-/* Import our custom component styles */
-@import "./components.css";
-
-/* Additional custom animations that need to be global */
-@keyframes widgetEntrance {
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
+/* Note: Tailwind CSS has been migrated to CSS modules.
+ * The following component-specific CSS modules are available:
+ * - App.module.css - Main layout and panels
+ * - Search.module.css - Search dropdown and filtering
+ * - Controls.module.css - Control panel and form elements
+ * - PlanetInfo.module.css - Planet information display
+ * - Loading.module.css - Loading states and animations
+ *
+ * Import these modules in your React components:
+ * import styles from './styles/App.module.css';
+ */
